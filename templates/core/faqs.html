@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load ncr %}
+{% block title %}Frequently Asked Questions | {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:880px">
+  {% breadcrumbs "FAQs" "" %}
+  <h1>Frequently asked questions</h1>
+  {% for category, items in groups.items %}
+  <section class="faq mb-4"><h2 class="h4 mt-4">{{ category }}</h2>
+    <div class="accordion" id="faq-{{ forloop.counter }}">
+      {% for f in items %}
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q{{ f.pk }}" aria-expanded="false" aria-controls="q{{ f.pk }}">{{ f.question }}</button></h3>
+        <div id="q{{ f.pk }}" class="accordion-collapse collapse"><div class="accordion-body">{{ f.answer|linebreaksbr }}</div></div></div>
+      {% endfor %}
+    </div>
+  </section>
+  {% empty %}<p class="text-muted">FAQs will be published soon.</p>{% endfor %}
+</div>
+{% if faqs %}{% faq_schema faqs %}{% endif %}
+{% endblock %}

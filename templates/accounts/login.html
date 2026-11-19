@@ -1,0 +1,15 @@
+{% extends "accounts/_auth_base.html" %}
+{% block title %}Log in | {{ site.site_name }}{% endblock %}
+{% block auth %}
+<h1 class="h3">Log in</h1>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger small">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% include "partials/field.html" with field=form.username %}
+  {% include "partials/field.html" with field=form.password %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn-primary w-100 btn-lg">Log in</button>
+</form>
+<div class="d-flex justify-content-between mt-3 small"><a href="{% url 'accounts:password_reset' %}">Forgot password?</a><a href="{% url 'accounts:otp_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Log in with OTP</a></div>
+<hr><p class="small text-center mb-0">New to {{ site.site_name }}? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+{% endblock %}

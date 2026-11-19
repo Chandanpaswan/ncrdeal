@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load ncr %}
+{% block title %}{% if locality.meta_title %}{{ locality.meta_title }}{% else %}{{ locality.name }}, {{ city.name }} — Property Rates, Flats &amp; Guide{% endif %} | {{ site.site_name }}{% endblock %}
+{% block meta_description %}{% if locality.meta_description %}{{ locality.meta_description }}{% else %}{{ locality.name }}, {{ city.name }} locality guide: {% if locality.avg_price_sqft %}average {{ locality.avg_price_sqft|inr }}/sq ft, {% endif %}connectivity, schools, hospitals and {{ counts.sale }} properties for sale.{% endif %}{% endblock %}
+{% block content %}
+<div class="bg-soft border-bottom">
+  <div class="container py-4">
+    {% breadcrumbs city.name city.get_absolute_url locality.name "" %}
+    <h1 class="mb-2">{{ locality.name }}, {{ city.name }}</h1>
+    <div class="d-flex flex-wrap gap-4 mb-3">
+      {% if locality.avg_price_sqft %}<div><div class="small text-muted">Avg price</div><div class="fw-bold fs-5">{{ locality.avg_price_sqft|inr }}/sq ft</div></div>{% endif %}
+      <div><div class="small text-muted">For sale</div><div class="fw-bold fs-5">{{ counts.sale|num }}</div></div>
+      <div><div class="small text-muted">For rent</div><div class="fw-bold fs-5">{{ counts.rent|num }}</div></div>
+      {% if locality.pincode %}<div><div class="small text-muted">Pincode</div><div class="fw-bold fs-5">{{ locality.pincode }}</div></div>{% endif %}
+    </div>
+    <div class="d-flex gap-2 flex-wrap"><a class="btn btn-primary" href="{{ sale_url }}">Property for sale</a><a class="btn btn-outline-primary" href="{{ rent_url }}">For rent</a></div>
+  </div>
+</div>
+<div class="container py-5">
+  <div class="row g-5">
+    <div class="col-lg-8">
+      {% if locality.description %}<section class="prose mb-5"><h2>Overview</h2>{{ locality.description|safe }}</section>{% endif %}
+      {% if locality.connectivity %}<section class="prose mb-5"><h2>Connectivity</h2>{{ locality.connectivity|linebreaks }}</section>{% endif %}
+      {% if locality.pros_list or locality.cons_list %}
+      <section class="row g-3 mb-5">
+        <div class="col-md-6"><div class="detail-card h-100"><h2 class="h5 text-success"><i class="bi bi-hand-thumbs-up" aria-hidden="true"></i> What's good</h2><ul class="mb-0">{% for p in locality.pros_list %}<li>{{ p }}</li>{% endfor %}</ul></div></div>
+        <div class="col-md-6"><div class="detail-card h-100"><h2 class="h5 text-danger"><i class="bi bi-hand-thumbs-down" aria-hidden="true"></i> Things to consider</h2><ul class="mb-0">{% for c in locality.cons_list %}<li>{{ c }}</li>{% endfor %}</ul></div></div>
+      </section>
+      {% endif %}
+      <section class="mb-5"><h2 class="h3">Price range by BHK</h2>{% include "locations/_price_table.html" %}{% if not price_table %}<p class="text-muted">Not enough sale listings yet to show a price range.</p>{% endif %}</section>
+
+      {% if sale %}<section class="mb-5"><div class="d-flex justify-content-between align-items-end mb-3"><h2 class="h3 mb-0">For sale in {{ locality.name }}</h2><a href="{{ sale_url }}">View all {{ counts.sale }}</a></div>
+        <div class="row g-3 row-cols-1 row-cols-md-2">{% for property in sale %}<div class="col">{% include "partials/property_card.html" %}</div>{% endfor %}</div></section>{% endif %}
+      {% if rent %}<section class="mb-5"><div class="d-flex justify-content-between align-items-end mb-3"><h2 class="h3 mb-0">For rent in {{ locality.name }}</h2><a href="{{ rent_url }}">View all {{ counts.rent }}</a></div>
+        <div class="row g-3 row-cols-1 row-cols-md-2">{% for property in rent %}<div class="col">{% include "partials/property_card.html" %}</div>{% endfor %}</div></section>{% endif %}
+      {% if not sale and not rent %}<div class="empty-state mb-5"><i class="bi bi-house" aria-hidden="true"></i><p class="mt-2">No live listings in {{ locality.name }} yet.</p><a href="{% url 'properties:post_landing' %}" class="btn btn-accent">List a property here</a> <a href="{{ city.get_absolute_url }}" class="btn btn-outline-primary">Browse {{ city.name }}</a></div>{% endif %}
+
+      {% if projects %}<section class="mb-5"><h2 class="h3 mb-3">Projects in {{ locality.name }}</h2>
+        <div class="row g-3 row-cols-1 row-cols-md-2">{% for project in projects %}<div class="col">{% include "partials/project_card.html" %}</div>{% endfor %}</div></section>{% endif %}
+
+      {% if map %}
+      <section class="mb-5"><h2 class="h3">Map</h2>
+        <iframe class="map-embed" title="Map of {{ locality.name }}" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox={{ map.bbox }}&amp;layer=mapnik&amp;marker={{ map.lat }}%2C{{ map.lng }}"></iframe>
+      </section>
+      {% endif %}
+      {% include "partials/faqs.html" with faq_title=locality.name|add:" — FAQs" %}
+    </div>
+    <aside class="col-lg-4">
+      {% if landmarks %}<div class="detail-card mb-4"><h2 class="h5">Nearby</h2>
+        <ul class="list-unstyled mb-0">{% for l in landmarks %}<li class="py-1"><i class="bi {{ l.icon }} text-primary me-2" aria-hidden="true"></i>{{ l.name }}{% if l.distance_km %} <span class="text-muted small">· {{ l.distance_km }} km</span>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+      <div class="detail-card mb-4"><h2 class="h5">Popular searches</h2><ul class="list-unstyled small mb-0">{% for label, url in quick_links %}<li class="py-1"><a href="{{ url }}">{{ label }}</a></li>{% endfor %}</ul></div>
+      {% if nearby %}<div class="detail-card mb-4"><h2 class="h5">Nearby localities</h2><ul class="list-unstyled mb-0">{% for n in nearby %}<li class="py-1"><a href="{{ n.get_absolute_url }}">{{ n.name }}</a></li>{% endfor %}</ul></div>{% endif %}
+      {% if posts %}<div class="detail-card"><h2 class="h5">Related guides</h2><ul class="list-unstyled mb-0">{% for p in posts %}<li class="py-1"><a href="{{ p.get_absolute_url }}">{{ p.title }}</a></li>{% endfor %}</ul></div>{% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

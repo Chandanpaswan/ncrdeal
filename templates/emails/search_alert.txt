@@ -1,0 +1,9 @@
+Hi {{ user.display_name }},
+
+{{ matches|length }} new listing{{ matches|length|pluralize }} match your saved search "{{ search.name }}":
+{% for p in matches %}
+- {{ p.title }} — {{ p.price_label }}
+  {{ site_url }}{{ p.get_absolute_url }}
+{% endfor %}
+See all results: {{ site_url }}/search/?{{ search.querystring }}
+Manage alerts: {{ site_url }}/dashboard/saved-searches/

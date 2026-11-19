@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Compare properties | {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  {% breadcrumbs "Compare" "" %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">Compare properties</h1>
+    {% if items %}<form method="post">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" name="clear" value="1">Clear all</button></form>{% endif %}
+  </div>
+  {% if items %}
+  <div class="table-responsive">
+    <table class="table table-bordered align-top bg-white">
+      <thead><tr><th scope="col" style="min-width:140px">Property</th>{% for p in items %}<th scope="col" style="min-width:220px">
+        {% with cover=p.cover_image %}{% if cover %}<img src="{{ cover.image.url }}" alt="" class="img-fluid rounded mb-2" style="aspect-ratio:16/10;object-fit:cover">{% endif %}{% endwith %}
+        <a href="{{ p.get_absolute_url }}">{{ p.title }}</a>
+        <form method="post" action="{% url 'favorites:toggle_compare' p.pk %}" onsubmit="event.preventDefault();fetch(this.action,{method:'POST',headers:{'X-CSRFToken':this.csrfmiddlewaretoken.value}}).then(()=>location.reload())">{% csrf_token %}<button class="btn btn-link btn-sm p-0 text-danger">Remove</button></form>
+      </th>{% endfor %}</tr></thead>
+      <tbody>
+        <tr><th scope="row">Price</th>{% for p in items %}<td class="fw-bold">{{ p.price_label }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Price / sq ft</th>{% for p in items %}<td>{% if p.price_per_sqft %}{{ p.price_per_sqft|inr }}{% else %}—{% endif %}</td>{% endfor %}</tr>
+        <tr><th scope="row">Area</th>{% for p in items %}<td>{% if p.area_sqft %}{{ p.area_sqft|floatformat:0|num }} sq ft{% else %}—{% endif %}</td>{% endfor %}</tr>
+        <tr><th scope="row">BHK</th>{% for p in items %}<td>{{ p.bedrooms|default:"—" }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Bathrooms</th>{% for p in items %}<td>{{ p.bathrooms|default:"—" }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Floor</th>{% for p in items %}<td>{% if p.floor_number is not None %}{{ p.floor_number }}{% if p.total_floors %} of {{ p.total_floors }}{% endif %}{% else %}—{% endif %}</td>{% endfor %}</tr>
+        <tr><th scope="row">Locality</th>{% for p in items %}<td>{{ p.locality.name }}, {{ p.city.name }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Furnishing</th>{% for p in items %}<td>{{ p.get_furnishing_display|default:"—" }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Possession</th>{% for p in items %}<td>{{ p.get_possession_status_display }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Posted by</th>{% for p in items %}<td>{{ p.get_posted_by_type_display }}</td>{% endfor %}</tr>
+        {% for a in all_amenities %}<tr><th scope="row" class="fw-normal small">{{ a }}</th>{% for p in items %}<td class="text-center">{% if a in p.amenity_names %}<i class="bi bi-check-lg text-success" aria-label="Yes"></i>{% else %}<span class="text-muted" aria-label="No">—</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-layout-three-columns" aria-hidden="true"></i><p class="mt-2">Tick “Compare” on up to 4 properties to see them side by side.</p><a class="btn btn-primary" href="{% url 'properties:search' %}">Browse properties</a></div>
+  {% endif %}
+</div>
+{% endblock %}

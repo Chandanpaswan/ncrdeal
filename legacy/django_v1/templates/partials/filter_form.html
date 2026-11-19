@@ -1,0 +1,102 @@
+{% load property_extras %}
+<form class="filter-card" method="get" action="{{ action_url }}" id="filter-form">
+  <div class="filter-header">
+    <h2>Filters</h2>
+    <a class="filter-reset" href="{{ action_url }}">Clear all</a>
+  </div>
+
+  {% if form.errors %}
+  <div class="form-alert" role="alert">
+    Some filters could not be applied. Check the highlighted values below.
+  </div>
+  {% endif %}
+
+  <div class="filter-group">
+    <label class="filter-group-label" for="{{ form.listing_type.id_for_label }}">Buy or rent</label>
+    {{ form.listing_type }}
+    {{ form.listing_type.errors }}
+  </div>
+
+  {% if show_category %}
+  <div class="filter-group">
+    <label class="filter-group-label" for="{{ form.category.id_for_label }}">Property type</label>
+    {{ form.category }}
+    {{ form.category.errors }}
+  </div>
+  {% endif %}
+
+  {% if show_location %}
+  <div class="filter-group">
+    <label class="filter-group-label" for="{{ form.location.id_for_label }}">City or locality</label>
+    {{ form.location }}
+    {{ form.location.errors }}
+  </div>
+  {% endif %}
+
+  <fieldset class="filter-group">
+    <legend class="filter-group-label">Budget (INR)</legend>
+    <div class="filter-two-col">
+      <label class="sr-only" for="{{ form.min_price.id_for_label }}">Minimum budget</label>
+      {{ form.min_price }}
+      <label class="sr-only" for="{{ form.max_price.id_for_label }}">Maximum budget</label>
+      {{ form.max_price }}
+    </div>
+    <p class="filter-help">Enter whole rupees. Leave blank for any budget.</p>
+    {{ form.min_price.errors }}{{ form.max_price.errors }}
+  </fieldset>
+
+  <fieldset class="filter-group">
+    <legend class="filter-group-label">Configuration</legend>
+    <div class="filter-two-col">
+      <div>
+        <label class="filter-help" for="{{ form.bedrooms.id_for_label }}">Bedrooms</label>
+        {{ form.bedrooms }}
+      </div>
+      <div>
+        <label class="filter-help" for="{{ form.bathrooms.id_for_label }}">Bathrooms</label>
+        {{ form.bathrooms }}
+      </div>
+    </div>
+    {{ form.bedrooms.errors }}{{ form.bathrooms.errors }}
+  </fieldset>
+
+  <fieldset class="filter-group">
+    <legend class="filter-group-label">Area</legend>
+    <div class="filter-two-col">
+      <label class="sr-only" for="{{ form.min_area.id_for_label }}">Minimum area</label>
+      {{ form.min_area }}
+      <label class="sr-only" for="{{ form.max_area.id_for_label }}">Maximum area</label>
+      {{ form.max_area }}
+    </div>
+    <p class="filter-help">Area is compared in the unit stored on each listing.</p>
+    {{ form.min_area.errors }}{{ form.max_area.errors }}
+  </fieldset>
+
+  <div class="filter-group">
+    <label class="filter-group-label" for="{{ form.furnishing.id_for_label }}">Furnishing</label>
+    {{ form.furnishing }}
+    {{ form.furnishing.errors }}
+  </div>
+
+  <div class="filter-group">
+    <label class="filter-group-label" for="{{ form.possession.id_for_label }}">Possession</label>
+    {{ form.possession }}
+    {{ form.possession.errors }}
+  </div>
+
+  <fieldset class="filter-group filter-checks">
+    <legend class="filter-group-label">Property use</legend>
+    <label class="filter-checkbox">{{ form.commercial }} <span>Commercial only</span></label>
+    <label class="filter-checkbox">{{ form.new_projects }} <span>New or under-construction</span></label>
+    <label class="filter-checkbox">{{ form.verified }} <span>Verified listings only</span></label>
+  </fieldset>
+
+  <div class="filter-group">
+    <label class="filter-group-label" for="{{ form.sort.id_for_label }}">Sort by</label>
+    {{ form.sort }}
+    {{ form.sort.errors }}
+  </div>
+
+  {% if request.GET.view %}<input type="hidden" name="view" value="{{ request.GET.view }}">{% endif %}
+  <button class="btn btn-primary filter-submit" type="submit">Apply filters</button>
+</form>

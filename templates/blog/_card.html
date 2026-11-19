@@ -1,0 +1,8 @@
+<article class="property-card">
+  <div class="pc-media">{% if post.featured_image %}<img src="{{ post.featured_image.url }}" alt="" loading="lazy" width="640" height="400">{% else %}<div class="w-100 h-100 d-grid" style="place-items:center;background:#eef3f9"><i class="bi bi-journal-text fs-1 text-primary" aria-hidden="true"></i></div>{% endif %}</div>
+  <div class="pc-body">
+    <div class="small text-muted mb-1">{{ post.category.name }} · {{ post.reading_minutes }} min read</div>
+    <h3 class="pc-title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
+    <p class="small text-muted mb-0">{{ post.excerpt|truncatechars:130 }}</p>
+  </div>
+</article>

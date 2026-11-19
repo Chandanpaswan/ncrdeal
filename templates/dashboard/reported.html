@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Reported listings | {{ site.site_name }}{% endblock %}
+{% block dash_title %}Reported listings{% endblock %}
+{% block dash %}
+<div class="dash-card"><div class="table-responsive"><table class="table table-ncr align-middle mb-0 table-cards">
+  <thead><tr><th scope="col">Listing</th><th scope="col">Reason</th><th scope="col">Details</th><th scope="col">Reported</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+  <tbody>
+  {% for r in page_obj %}
+  <tr>
+    <td data-label="Listing"><a href="{{ r.property.get_absolute_url }}" target="_blank">{{ r.property.title|truncatechars:40 }}</a> <span class="small text-muted">#{{ r.property_id }}</span></td>
+    <td data-label="Reason">{{ r.get_reason_display }}</td>
+    <td data-label="Details" class="small">{{ r.details|truncatechars:120|default:"—" }}{% if r.reporter_contact %}<div class="text-muted">{{ r.reporter_contact }}</div>{% endif %}</td>
+    <td data-label="Reported" class="small">{{ r.created_at|date:"j M Y" }}</td>
+    <td data-label="Status">{% status_badge r.status r.get_status_display %}</td>
+    <td data-label="">{% if r.status == 'open' %}<div class="d-flex gap-1"><a class="btn btn-sm btn-light border" href="{% url 'properties:edit' r.property_id %}">Edit listing</a><form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ r.pk }}"><button class="btn btn-sm btn-success">Resolve</button></form></div>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No reports.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

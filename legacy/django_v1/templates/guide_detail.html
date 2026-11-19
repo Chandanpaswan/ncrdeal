@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block og_type %}article{% endblock %}
+
+{% block content %}
+<article class="guide-article">
+  <header class="blog-header">
+    <div class="container">
+      {% include "partials/breadcrumbs.html" %}
+      <span class="section-tag">{{ guide.category }}</span>
+      <h1>{{ guide.title }}</h1>
+      <p class="guide-meta">Published {{ guide.published_at|date:"j F Y" }}{% if guide.updated_at|date:"j F Y" != guide.published_at|date:"j F Y" %} &middot; Updated {{ guide.updated_at|date:"j F Y" }}{% endif %}</p>
+      <p class="guide-excerpt">{{ guide.excerpt }}</p>
+    </div>
+  </header>
+
+  {% if guide.image %}
+  <div class="guide-hero-image">
+    <img src="{{ guide.image.url }}" alt="{{ guide.title }}" width="1000" height="600" loading="eager" decoding="async">
+  </div>
+  {% endif %}
+
+  <div class="container guide-body">
+    <div class="guide-prose">
+      {{ guide.body|linebreaks }}
+    </div>
+
+    <aside class="guide-aside">
+      <div class="sidebar-form">
+        <h2>Looking for a property?</h2>
+        <p>Search current listings or send the team an enquiry with your requirements.</p>
+        <a class="btn btn-primary form-submit" href="{% url 'properties:list' %}">Browse properties</a>
+        <a class="btn btn-outline form-submit" href="{% url 'properties:contact' %}">Ask a question</a>
+      </div>
+      <div class="sidebar-form">
+        <h2>Guide categories</h2>
+        <div class="footer-links">
+          <a href="{% url 'properties:guide_list' %}?category=Buying">Buying</a>
+          <a href="{% url 'properties:guide_list' %}?category=Renting">Renting</a>
+          <a href="{% url 'properties:guide_list' %}?category=Legal">Legal</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</article>
+
+{% if related_guides %}
+<section class="section section-muted">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-tag">Keep reading</span>
+        <h2 class="section-title">Related guides</h2>
+      </div>
+    </div>
+    <div class="guide-grid">
+      {% for related in related_guides %}
+      <article class="guide-card">
+        <p class="blog-category">{{ related.category }}</p>
+        <h2><a href="{{ related.get_absolute_url }}">{{ related.title }}</a></h2>
+        <p class="excerpt">{{ related.excerpt }}</p>
+        <a class="read-more" href="{{ related.get_absolute_url }}">Read guide <span aria-hidden="true">&rarr;</span></a>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

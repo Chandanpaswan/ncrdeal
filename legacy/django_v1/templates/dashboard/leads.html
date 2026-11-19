@@ -1,0 +1,135 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load property_extras %}
+
+{% block title %}Leads | NCRDeal.in dashboard{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-top">
+  <div>
+    <h1>Leads</h1>
+    <p>{{ page_obj.paginator.count }} saved lead{{ page_obj.paginator.count|pluralize }}. Update status, assign an owner and keep internal notes. Customers are never emailed automatically.</p>
+  </div>
+  {% if is_staff %}
+  <div class="dash-actions">
+    <a class="dash-btn" href="{% url 'properties:export_leads' %}?{% query_replace page=None %}">
+      <span class="material-symbols-outlined" aria-hidden="true" style="font-size:1rem;vertical-align:-2px;">download</span> Export CSV
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<form method="get" class="dash-filters" role="search" aria-label="Filter leads">
+  <div class="form-group">
+    <label for="lead-q">Search</label>
+    <input type="search" id="lead-q" name="q" value="{{ query }}" placeholder="Name, phone, email or property">
+  </div>
+  <div class="form-group">
+    <label for="lead-status">Status</label>
+    <select id="lead-status" name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if active_status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="lead-type">Lead type</label>
+    <select id="lead-type" name="type">
+      <option value="">All types</option>
+      {% for value, label in type_choices %}
+      <option value="{{ value }}" {% if active_type == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="dash-actions">
+    <button type="submit" class="dash-btn primary">Apply</button>
+    <a class="dash-btn" href="{% url 'properties:dashboard_leads' %}">Clear</a>
+  </div>
+</form>
+
+{% if page_obj.object_list %}
+<div class="dash-panel">
+  <div class="dash-table-wrap">
+    <table class="dash-table">
+      <thead>
+        <tr>
+          <th>Lead</th>
+          <th>Type</th>
+          <th>Property / source</th>
+          <th>Received</th>
+          <th>Status</th>
+          <th>Assigned</th>
+          <th>Manage</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lead in page_obj %}
+        <tr>
+          <td>
+            <strong>{{ lead.name }}</strong><br>
+            <a href="tel:{{ lead.phone }}">{{ lead.phone }}</a>
+            {% if lead.email %}<br><a href="mailto:{{ lead.email }}">{{ lead.email }}</a>{% endif %}
+          </td>
+          <td>{{ lead.get_enquiry_type_display }}</td>
+          <td>
+            {% if lead.property %}
+            <a href="{{ lead.property.get_absolute_url }}">{{ lead.property.title }}</a>
+            {% else %}<span class="dash-note">No linked listing</span>{% endif %}
+            {% if lead.source_url %}<br><span class="dash-note" title="{{ lead.source_url }}">Source page recorded</span>{% endif %}
+          </td>
+          <td>{{ lead.created_at|date:"d M Y" }}<br><span class="dash-note">{{ lead.created_at|date:"H:i" }}</span></td>
+          <td><span class="dash-badge {{ lead.status }}">{{ lead.get_status_display }}</span></td>
+          <td>{% firstof lead.assigned_to.agent_profile.display_name lead.assigned_to.get_username "Unassigned" %}</td>
+          <td>
+            <details>
+              <summary class="dash-btn" style="list-style:none;">Update</summary>
+              <form method="post" action="{% url 'properties:dashboard_lead_update' lead.pk %}" style="margin-top:.6rem;min-width:240px;">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <div class="form-group">
+                  <label for="lead-status-{{ lead.pk }}">Status</label>
+                  <select id="lead-status-{{ lead.pk }}" name="status" required>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if lead.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                {% if is_staff %}
+                <div class="form-group">
+                  <label for="lead-agent-{{ lead.pk }}">Assigned to</label>
+                  <select id="lead-agent-{{ lead.pk }}" name="assigned_to">
+                    <option value="">Unassigned</option>
+                    {% for agent in agents %}
+                    <option value="{{ agent.user_id }}" {% if lead.assigned_to_id == agent.user_id %}selected{% endif %}>{{ agent.display_name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                {% endif %}
+                <div class="form-group">
+                  <label for="lead-notes-{{ lead.pk }}">Internal notes</label>
+                  <textarea id="lead-notes-{{ lead.pk }}" name="internal_notes" rows="3">{{ lead.internal_notes }}</textarea>
+                </div>
+                <button type="submit" class="dash-btn primary">Save lead</button>
+              </form>
+            </details>
+            {% if lead.message %}
+            <details style="margin-top:.35rem;">
+              <summary class="dash-note" style="cursor:pointer;">Customer message</summary>
+              <p class="dash-note" style="margin-top:.35rem;">{{ lead.message|linebreaksbr }}</p>
+            </details>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "partials/pagination.html" %}
+{% else %}
+<div class="dash-panel">
+  <p class="dash-note">No leads match these filters. Clear the filters or wait for new enquiries. Leads are created when a visitor submits a property enquiry, contact form or listing submission.</p>
+</div>
+{% endif %}
+{% endblock %}

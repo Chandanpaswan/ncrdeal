@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="listing-header error-page">
+  <div class="container">
+    <span class="section-tag">404</span>
+    <h1>That page could not be found</h1>
+    <p>The link may be old, mistyped or the property may have been removed. Browse current listings or return to the homepage.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{% url 'properties:list' %}">Browse properties</a>
+      <a class="btn btn-outline" href="{% url 'properties:home' %}">Go to homepage</a>
+    </div>
+  </div>
+</section>
+
+{% if latest_properties %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-tag">Recently listed</span>
+        <h2 class="section-title">You might be looking for these</h2>
+      </div>
+    </div>
+    <div class="card-grid-3">
+      {% for property in latest_properties %}
+        {% include "partials/property_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,7 @@
+Hi {{ enquiry.name }},
+
+Thank you for your enquiry{% if item %} about {{ item }}{% endif %}. The lister or a member of the {{ site.site_name }} team will contact you on +91 {{ enquiry.phone }} shortly.
+
+Safety tip: never pay a token amount before visiting the property and checking the documents.
+
+{{ site.site_name }} · {{ site.phone }} · {{ site_url }}

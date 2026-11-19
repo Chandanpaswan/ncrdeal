@@ -1,0 +1,16 @@
+{% extends "accounts/_auth_base.html" %}
+{% block title %}Log in or sign up | {{ site.site_name }}{% endblock %}
+{% block auth %}
+<h1 class="h3">Log in or sign up</h1>
+<p class="text-muted small">Enter your mobile number. We'll send a 6-digit code — no password needed.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <label class="form-label" for="{{ form.phone.id_for_label }}">Mobile number</label>
+  <div class="input-group mb-1"><span class="input-group-text">+91</span>{{ form.phone }}</div>
+  {% if form.phone.errors %}<div class="invalid-feedback d-block" id="phone-error">{{ form.phone.errors|join:" " }}</div>{% endif %}
+  <button class="btn btn-accent w-100 btn-lg mt-3">Send OTP</button>
+</form>
+<hr>
+<a class="btn btn-outline-primary w-100" href="{% url 'accounts:login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Log in with email &amp; password</a>
+<p class="small text-muted mt-3 mb-0 text-center">New here? <a href="{% url 'accounts:register' %}">Create an account with email</a></p>
+{% endblock %}

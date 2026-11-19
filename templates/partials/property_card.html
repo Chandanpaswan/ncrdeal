@@ -1,0 +1,45 @@
+{# Property card (tab 02): image → price → title → facts → society → badges → posted by → actions #}
+{% with p=property cover=property.cover_image %}
+<article class="property-card{% if list_variant %} list-variant{% endif %}">
+  <div class="pc-media">
+    {% if cover %}<img src="{{ cover.image.url }}" alt="{{ cover.alt }}" loading="lazy" width="640" height="400">
+    {% else %}<div class="w-100 h-100 d-grid" style="place-items:center"><i class="bi bi-image text-muted fs-1" aria-hidden="true"></i></div>{% endif %}
+    <div class="pc-badges">
+      {% if p.is_closed %}<span class="badge-ncr badge-closed">{{ p.get_status_display }}</span>{% endif %}
+      {% if p.is_featured %}<span class="badge-ncr badge-featured">Featured</span>{% endif %}
+      {% if p.is_sample %}<span class="badge-ncr badge-sample">Sample listing</span>{% endif %}
+    </div>
+    {% with n=p.images.all|length %}{% if n %}<span class="pc-photos"><i class="bi bi-camera" aria-hidden="true"></i> {{ n }}</span>{% endif %}{% endwith %}
+    <button type="button" class="btn-heart" data-fav="{{ p.pk }}" aria-pressed="{% if p.pk in favourite_ids %}true{% else %}false{% endif %}" aria-label="{% if p.pk in favourite_ids %}Remove from favourites{% else %}Save to favourites{% endif %}"><i class="bi bi-heart" aria-hidden="true"></i></button>
+  </div>
+  <div class="pc-main d-flex flex-column flex-grow-1">
+    <div class="pc-body">
+      <div class="d-flex align-items-baseline gap-2 flex-wrap">
+        <span class="price">{{ p.price_label }}</span>
+        {% if p.price_per_sqft %}<span class="psf">{{ p.price_per_sqft|inr }}/sq ft</span>{% endif %}
+      </div>
+      <h3 class="pc-title"><a href="{{ p.get_absolute_url }}">{{ p.title }}</a></h3>
+      <div class="facts">
+        {% if p.bedrooms %}<span><i class="bi bi-door-closed" aria-hidden="true"></i>{{ p.bedrooms }} BHK</span>{% endif %}
+        {% if p.area_sqft %}<span><i class="bi bi-aspect-ratio" aria-hidden="true"></i>{{ p.area_sqft|floatformat:0|num }} sq ft</span>{% endif %}
+        {% if p.furnishing %}<span><i class="bi bi-lamp" aria-hidden="true"></i>{{ p.get_furnishing_display }}</span>{% endif %}
+        <span><i class="bi bi-calendar-check" aria-hidden="true"></i>{{ p.get_possession_status_display }}</span>
+      </div>
+      {% if p.project or p.society_name %}<div class="small text-muted"><i class="bi bi-building" aria-hidden="true"></i> {% if p.project %}{{ p.project.name }}{% else %}{{ p.society_name }}{% endif %}</div>{% endif %}
+      <div class="d-flex flex-wrap gap-1 mt-2">
+        {% if p.is_verified %}<span class="badge-ncr badge-verified"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Verified</span>{% endif %}
+        {% if p.rera_id %}<span class="badge-ncr badge-rera">RERA</span>{% endif %}
+        <span class="badge-ncr badge-{{ p.posted_by_type }}">{{ p.get_posted_by_type_display }}</span>
+      </div>
+      <div class="pc-meta">Posted by {{ p.lister_name }} · {% if p.published_at %}{{ p.published_at|timesince }} ago{% else %}recently{% endif %}</div>
+    </div>
+    <div class="pc-actions">
+      <a href="{{ p.get_absolute_url }}#enquire" class="btn btn-primary btn-sm">Contact</a>
+      <a href="https://wa.me/{{ site.whatsapp }}?text={{ 'Hi, I am interested in '|urlencode }}{{ p.title|urlencode }}%20{{ request.scheme }}://{{ request.get_host }}{{ p.get_absolute_url|urlencode }}" class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener" data-track="whatsapp:{{ p.pk }}" aria-label="WhatsApp about {{ p.title }}"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+      <label class="btn btn-outline-secondary btn-sm d-flex align-items-center justify-content-center gap-1 mb-0" style="flex:0 0 auto">
+        <input type="checkbox" class="form-check-input m-0" data-compare="{{ p.pk }}" {% if p.pk in compare_ids %}checked{% endif %}> <span class="small">Compare</span>
+      </label>
+    </div>
+  </div>
+</article>
+{% endwith %}

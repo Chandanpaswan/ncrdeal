@@ -1,0 +1,116 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load property_extras %}
+
+{% block title %}Listings | NCRDeal.in dashboard{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-top">
+  <div>
+    <h1>Listings</h1>
+    <p>{{ page_obj.paginator.count }} listing{{ page_obj.paginator.count|pluralize }}. Owner submissions start as pending and are not public until approved here. Approving makes a listing active; archive removes it from the public site.</p>
+  </div>
+  <div class="dash-actions">
+    <a class="dash-btn" href="{% url 'admin:properties_property_add' %}">Add in admin</a>
+    <a class="dash-btn" href="{% url 'properties:submit_property' %}">Open submission form</a>
+  </div>
+</div>
+
+<form method="get" class="dash-filters" role="search" aria-label="Filter listings">
+  <div class="form-group">
+    <label for="property-status">Approval status</label>
+    <select id="property-status" name="approval">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if active_status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="dash-actions">
+    <button type="submit" class="dash-btn primary">Apply</button>
+    <a class="dash-btn" href="{% url 'properties:dashboard_properties' %}">Clear</a>
+  </div>
+</form>
+
+{% if page_obj.object_list %}
+<div class="dash-panel">
+  <div class="dash-table-wrap">
+    <table class="dash-table">
+      <thead>
+        <tr>
+          <th>Listing</th>
+          <th>Type</th>
+          <th>Price</th>
+          <th>Approval</th>
+          <th>Visibility</th>
+          <th>Flags</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for property in page_obj %}
+        <tr>
+          <td>
+            <div style="display:flex;gap:.6rem;align-items:flex-start;">
+              {% if property.primary_image %}
+              <img src="{{ property.primary_image.image.url }}" alt="" width="72" height="54" loading="lazy" style="width:72px;height:54px;object-fit:cover;border-radius:6px;flex:none;">
+              {% endif %}
+              <div>
+                <strong>{{ property.title }}</strong><br>
+                <span class="dash-note">{{ property.location.full_name }} &middot; {{ property.category.name }}</span><br>
+                <span class="dash-note">Added {{ property.created_at|date:"d M Y" }}</span>
+              </div>
+            </div>
+          </td>
+          <td>{{ property.get_listing_type_display }}<br><span class="dash-note">{{ property.area_display }}</span></td>
+          <td>{{ property.price_display }}</td>
+          <td><span class="dash-badge {{ property.approval_status }}">{{ property.get_approval_status_display }}</span></td>
+          <td>{{ property.get_listing_status_display }}<br><span class="dash-note">{% if property.is_public %}Public{% else %}Not public{% endif %}</span></td>
+          <td>
+            {% if property.is_featured %}<span class="dash-badge">Featured</span>{% endif %}
+            {% if property.is_sample %}<span class="dash-badge pending">Sample</span>{% endif %}
+            {% if property.is_verified %}<span class="dash-badge confirmed">Verified</span>{% endif %}
+          </td>
+          <td>
+            <div class="dash-actions">
+              {% if property.approval_status != 'approved' %}
+              <form method="post" action="{% url 'properties:dashboard_property_update' property.pk %}">
+                {% csrf_token %}<input type="hidden" name="action" value="approve">
+                <button type="submit" class="dash-btn success">Approve</button>
+              </form>
+              {% endif %}
+              {% if property.approval_status != 'rejected' %}
+              <form method="post" action="{% url 'properties:dashboard_property_update' property.pk %}">
+                {% csrf_token %}<input type="hidden" name="action" value="reject">
+                <button type="submit" class="dash-btn danger">Reject</button>
+              </form>
+              {% endif %}
+              <form method="post" action="{% url 'properties:dashboard_property_update' property.pk %}">
+                {% csrf_token %}<input type="hidden" name="action" value="{% if property.is_featured %}unfeature{% else %}feature{% endif %}">
+                <button type="submit" class="dash-btn">{% if property.is_featured %}Unfeature{% else %}Feature{% endif %}</button>
+              </form>
+              {% if property.listing_status != 'archived' %}
+              <form method="post" action="{% url 'properties:dashboard_property_update' property.pk %}">
+                {% csrf_token %}<input type="hidden" name="action" value="archive">
+                <button type="submit" class="dash-btn">Archive</button>
+              </form>
+              {% endif %}
+              {% if property.is_public %}
+              <a class="dash-btn" href="{{ property.get_absolute_url }}">View</a>
+              {% endif %}
+              <a class="dash-btn" href="{% url 'admin:properties_property_change' property.pk %}">Edit</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "partials/pagination.html" %}
+{% else %}
+<div class="dash-panel">
+  <p class="dash-note">No listings match this filter.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{% if category %}{% if category.meta_title %}{{ category.meta_title }}{% else %}{{ category.name }} — Property Articles{% endif %}{% else %}Property Blog — Buying Guides, Locality Guides &amp; Market News{% endif %} | {{ site.site_name }}{% endblock %}
+{% block meta_description %}{% if category.meta_description %}{{ category.meta_description }}{% elif category %}{{ category.description|default:category.name }}{% else %}Practical guides on buying, renting, home loans, stamp duty and localities across Delhi NCR.{% endif %}{% endblock %}
+{% block robots %}{% if tag or page_obj.number > 1 %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  {% if category %}{% breadcrumbs "Blog" "/blog/" category.name "" %}{% else %}{% breadcrumbs "Blog" "" %}{% endif %}
+  <h1>{% if category %}{{ category.name }}{% elif tag %}Articles tagged “{{ tag.name }}”{% else %}Guides &amp; market news{% endif %}</h1>
+  {% if category.description %}<p class="text-muted">{{ category.description }}</p>{% endif %}
+  <nav class="d-flex flex-wrap gap-2 my-3" aria-label="Blog categories">
+    <a class="btn btn-sm rounded-pill {% if not category %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'blog:list' %}">All</a>
+    {% for c in categories %}<a class="btn btn-sm rounded-pill {% if category == c %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}
+  </nav>
+  <div class="row g-3 row-cols-1 row-cols-md-2 row-cols-lg-3">{% for post in page_obj %}<div class="col">{% include "blog/_card.html" %}</div>{% empty %}<p class="text-muted">No articles yet.</p>{% endfor %}</div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

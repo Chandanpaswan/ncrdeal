@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit listing{% else %}Post property{% endif %} | {{ site.site_name }}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:920px">
+  <h1 class="h2">{% if is_edit %}Edit listing #{{ property.pk }}{% else %}Post your property{% endif %}</h1>
+  {% if is_edit and property.status == 'approved' and not user.is_team %}<div class="alert alert-info small">This listing is live. Saving changes sends it back for a quick review before the update goes public.</div>{% endif %}
+  {% if is_edit and property.rejection_reason %}<div class="alert alert-warning small"><strong>Changes requested:</strong> {{ property.rejection_reason }}</div>{% endif %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="progress mb-3" style="height:6px" role="progressbar" aria-label="Form progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1"><div id="wizard-progress" class="progress-bar bg-warning" style="width:25%"></div></div>
+  <ol class="stepper ps-0">{% for n, title, fields in form.steps %}<li>{{ title }}</li>{% endfor %}</ol>
+
+  <form method="post" enctype="multipart/form-data" novalidate data-wizard data-bedroom-types="{% for t in form.fields.property_type.queryset %}{% if t.has_bedrooms %}{{ t.pk }},{% endif %}{% endfor %}">
+    {% csrf_token %}
+    {{ form.website }}
+    {% for n, title, fields in form.steps %}
+    <section class="wizard-step detail-card mb-3" aria-labelledby="step{{ n }}-h">
+      <h2 id="step{{ n }}-h" class="h4 mb-3">Step {{ n }} of 4 · {{ title }}</h2>
+      <div class="row">
+        {% for field in fields %}
+          {% if field.name in "bedrooms bathrooms balconies" %}
+            {% include "partials/field.html" with field=field wrapper_class="col-4" attrs="data-bedroom-field" %}
+          {% elif field.name in "super_area carpet_area plot_area area_unit" %}
+            {% include "partials/field.html" with field=field wrapper_class="col-6 col-md-3" %}
+          {% elif field.name in "floor_number total_floors facing furnishing possession_status possession_date age_of_property ownership parking price maintenance_charges security_deposit rera_id pincode city locality project property_type" %}
+            {% include "partials/field.html" with field=field wrapper_class="col-md-6" %}
+          {% else %}
+            {% include "partials/field.html" with field=field wrapper_class="col-12" %}
+          {% endif %}
+        {% endfor %}
+        {% if n == 4 %}
+          {% if is_edit and property.images.exists %}
+          <fieldset class="col-12 mb-3"><legend class="form-label">Current photos</legend>
+            <div class="photo-preview">
+              {% for img in property.images.all %}
+              <figure><img src="{{ img.image.url }}" alt="{{ img.alt }}">
+                <figcaption class="bg-white rounded px-1 small">
+                  <label><input type="radio" name="cover_image" value="{{ img.pk }}" {% if img.is_cover %}checked{% endif %}> Cover</label><br>
+                  <label><input type="checkbox" name="remove_image" value="{{ img.pk }}"> Remove</label>
+                </figcaption></figure>
+              {% endfor %}
+            </div>
+          </fieldset>
+          {% endif %}
+          <div class="col-12 mb-3">
+            <label class="form-label" for="{{ form.photos.id_for_label }}">{{ form.photos.label }}</label>
+            <div class="dropzone">
+              <i class="bi bi-cloud-arrow-up fs-2 text-primary" aria-hidden="true"></i>
+              <p class="mb-2">Drag photos here or choose files</p>
+              {{ form.photos }}
+              <div class="form-text">{{ form.photos.help_text }}</div>
+            </div>
+            {% if form.photos.errors %}<div class="invalid-feedback d-block">{{ form.photos.errors|join:" " }}</div>{% endif %}
+            <div class="photo-preview mt-2" data-new aria-live="polite"></div>
+          </div>
+          {% if form.consent %}{% include "partials/field.html" with field=form.consent wrapper_class="col-12" %}{% endif %}
+        {% endif %}
+      </div>
+      <div class="d-flex justify-content-between gap-2 mt-2">
+        {% if n > 1 %}<button type="button" class="btn btn-outline-secondary" data-prev>Back</button>{% else %}<span></span>{% endif %}
+        {% if n < 4 %}<button type="button" class="btn btn-primary" data-next>Continue</button>
+        {% else %}
+        <div class="d-flex gap-2 flex-wrap">
+          {% if not is_edit or property.status != 'approved' %}<button class="btn btn-outline-primary" name="action" value="draft" formnovalidate>Save draft</button>{% endif %}
+          {% if user.is_team and not is_edit %}<button class="btn btn-success" name="action" value="publish">Publish now</button>{% endif %}
+          <button class="btn btn-accent" name="action" value="submit">{% if is_edit %}Save changes{% else %}Submit for review{% endif %}</button>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+    {% endfor %}
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="blog-header">
+  <div class="container">
+    {% include "partials/breadcrumbs.html" %}
+    <span class="section-tag">Legal</span>
+    <h1>Privacy policy</h1>
+    <p>How NCRDeal.in handles information submitted through this website.</p>
+    <p class="guide-meta">Last updated 27 October 2026</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container legal-content">
+    <h2>Information we collect</h2>
+    <p>When you submit a form, we collect the details you enter. Depending on the form, this can include your name, phone number, email address, message, property of interest, preferred visit date and time, and information about a property you are submitting.</p>
+    <p>Property submissions can also include photographs and owner or agent contact details. Do not upload identity documents, bank details or other sensitive records through the public forms.</p>
+
+    <h2>Why we collect it</h2>
+    <ul>
+      <li>To respond to a property enquiry or contact message.</li>
+      <li>To review and, if appropriate, publish a submitted listing.</li>
+      <li>To arrange or discuss a requested property visit.</li>
+      <li>To keep an internal record of the status of a lead or submission.</li>
+    </ul>
+
+    <h2>How it is stored</h2>
+    <p>Form submissions are stored in the website's database and are available only to authorised staff and assigned team members. Uploaded property photographs are stored in the website's media storage.</p>
+    <p>We do not sell enquiry data. We do not use advertising trackers on this website.</p>
+
+    <h2>Cookies and local storage</h2>
+    <p>The site uses a session cookie for security and form handling. Your theme preference (light or dark) is stored in your browser's local storage. It is not sent to us as personal data.</p>
+
+    <h2>Third-party services</h2>
+    <p>Property pages can load Google Maps to show an approximate location. WhatsApp and telephone links open the relevant app or service outside this website. Those services have their own privacy policies.</p>
+    <p>The website is served by a hosting provider that may process technical request logs for security and reliability.</p>
+
+    <h2>Retention and access</h2>
+    <p>Enquiry and visit records are retained while they are needed to handle the request and maintain a reasonable business record. You can ask us to correct or delete the personal details you submitted by using the contact page.</p>
+
+    <h2>Your choices</h2>
+    <p>You can choose not to submit a form. You can contact us to ask what information we hold about you, request a correction, or ask for deletion where there is no legal or operational reason to keep it.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about this policy can be sent through the <a href="{% url 'properties:contact' %}">contact page</a>{% if site_config.email %} or by email at <a href="mailto:{{ site_config.email }}">{{ site_config.email }}</a>{% endif %}.</p>
+
+    <p class="form-help">This policy describes the website's current functionality. It should be reviewed by a qualified professional before launch, especially if the business adds analytics, advertising, CRM integrations or offline data processing.</p>
+  </div>
+</section>
+{% endblock %}

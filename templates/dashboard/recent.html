@@ -1,0 +1,8 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Recently viewed | {{ site.site_name }}{% endblock %}
+{% block dash_title %}Recently viewed{% endblock %}
+{% block dash %}
+{% if views %}
+<div class="row g-3 row-cols-1 row-cols-md-2 row-cols-xl-3">{% for v in views %}{% with property=v.property %}<div class="col">{% include "partials/property_card.html" %}</div>{% endwith %}{% endfor %}</div>
+{% else %}<div class="empty-state"><i class="bi bi-clock-history" aria-hidden="true"></i><p class="mt-2">Properties you open while logged in will appear here.</p></div>{% endif %}
+{% endblock %}

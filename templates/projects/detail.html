@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load ncr %}
+{% block title %}{% if project.meta_title %}{{ project.meta_title }}{% else %}{{ project.name }} by {{ project.builder.name }}, {{ project.locality.name }} {{ project.city.name }} — Price &amp; Floor Plans{% endif %} | {{ site.site_name }}{% endblock %}
+{% block meta_description %}{% if project.meta_description %}{{ project.meta_description }}{% else %}{{ project.name }} in {{ project.locality.name }}, {{ project.city.name }}: {{ project.price_range }}. {{ project.get_status_display }}{% if project.possession_date %}, possession {{ project.possession_date|date:"M Y" }}{% endif %}. Configurations, floor plans, amenities and RERA details.{% endif %}{% endblock %}
+{% block robots %}{% if project.is_sample %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}
+{% block body_class %}has-contact-bar{% endblock %}
+{% block content %}
+<div class="container py-3">
+  {% if project.is_sample %}<div class="alert alert-warning py-2 small"><strong>Sample project.</strong> Demonstration content — not a real offer.</div>{% endif %}
+  {% breadcrumbs "New projects" "/projects/" project.city.name "/new-projects-in-"|add:project.city.slug|add:"/" project.name "" %}
+  {% if images %}
+  <div class="gallery-grid mb-4">{% for img in images|slice:":3" %}<button type="button" data-bs-toggle="modal" data-bs-target="#galleryModal" onclick="window.__slide={{ forloop.counter0 }}" aria-label="Open photo {{ forloop.counter }}"><img src="{{ img.image.url }}" alt="{{ img.caption|default:project.name }}" {% if not forloop.first %}loading="lazy"{% endif %}></button>{% endfor %}</div>
+  {% endif %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <span class="badge-ncr badge-new mb-2">{{ project.get_status_display }}</span>
+      <h1 class="h2 mb-1">{{ project.name }}</h1>
+      <p class="text-muted">by <a href="{{ project.builder.get_absolute_url }}">{{ project.builder.name }}</a> · <a href="{{ project.locality.get_absolute_url }}">{{ project.locality.name }}</a>, {{ project.city.name }}</p>
+      <div class="price mb-3" style="font-size:26px">{{ project.price_range }}</div>
+      <dl class="key-facts mb-4">
+        {% if project.rera_id %}<div><dt>RERA ID</dt><dd>{{ project.rera_id }}</dd></div>{% endif %}
+        {% if project.possession_date %}<div><dt>Possession</dt><dd>{{ project.possession_date|date:"M Y" }}</dd></div>{% endif %}
+        {% if project.launch_date %}<div><dt>Launched</dt><dd>{{ project.launch_date|date:"M Y" }}</dd></div>{% endif %}
+        {% if project.total_units %}<div><dt>Units</dt><dd>{{ project.total_units|num }}</dd></div>{% endif %}
+        {% if project.total_towers %}<div><dt>Towers</dt><dd>{{ project.total_towers }}</dd></div>{% endif %}
+        {% if project.land_area %}<div><dt>Land area</dt><dd>{{ project.land_area }}</dd></div>{% endif %}
+        <div><dt>Type</dt><dd>{{ project.get_project_type_display }}</dd></div>
+      </dl>
+
+      {% if configurations %}
+      <section class="mb-4"><h2 class="h4">Configurations &amp; prices</h2>
+        <div class="table-responsive"><table class="table table-ncr align-middle"><thead><tr><th scope="col">Unit</th><th scope="col">Super area</th><th scope="col">Carpet area</th><th scope="col">Price</th><th scope="col">Availability</th></tr></thead>
+          <tbody>{% for c in configurations %}<tr><th scope="row">{{ c.unit_type }}</th><td>{% if c.super_area %}{{ c.super_area|floatformat:0|num }} sq ft{% else %}—{% endif %}</td><td>{% if c.carpet_area %}{{ c.carpet_area|floatformat:0|num }} sq ft{% else %}—{% endif %}</td><td>{% if c.price %}{{ c.price|price }}{% else %}On request{% endif %}</td><td>{{ c.availability }}</td></tr>{% endfor %}</tbody></table></div>
+      </section>
+      {% endif %}
+
+      {% if floor_plans %}
+      <section class="mb-4"><h2 class="h4">Floor plans</h2>
+        <ul class="nav nav-tabs" role="tablist">{% for fp in floor_plans %}<li class="nav-item" role="presentation"><button class="nav-link{% if forloop.first %} active{% endif %}" data-bs-toggle="tab" data-bs-target="#fp{{ fp.pk }}" type="button" role="tab" aria-controls="fp{{ fp.pk }}" aria-selected="{{ forloop.first|yesno:'true,false' }}">{{ fp.title }}</button></li>{% endfor %}</ul>
+        <div class="tab-content border border-top-0 p-3">{% for fp in floor_plans %}<div class="tab-pane fade{% if forloop.first %} show active{% endif %}" id="fp{{ fp.pk }}" role="tabpanel"><img src="{{ fp.image.url }}" class="img-fluid" alt="{{ fp.title }} floor plan" loading="lazy">{% if fp.area %}<p class="small text-muted mt-2">{{ fp.area }}</p>{% endif %}</div>{% endfor %}</div>
+      </section>
+      {% endif %}
+
+      {% if project.description %}<section class="mb-4 prose"><h2 class="h4">About {{ project.name }}</h2>{{ project.description|linebreaks }}</section>{% endif %}
+      {% if project.amenities.all %}<section class="mb-4"><h2 class="h4">Amenities</h2><ul class="amenity-list">{% for a in project.amenities.all %}<li><i class="bi {{ a.icon }}" aria-hidden="true"></i>{{ a.name }}</li>{% endfor %}</ul></section>{% endif %}
+      {% if project.advantages_list %}<section class="mb-4"><h2 class="h4">Location advantages</h2><ul>{% for a in project.advantages_list %}<li>{{ a }}</li>{% endfor %}</ul></section>{% endif %}
+
+      <section class="detail-card mb-4" id="brochure"><h2 class="h5"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Download brochure</h2>
+        <form method="post" action="{% url 'projects:enquire' project.pk %}" data-ajax="brochure" novalidate class="row g-2">
+          {% csrf_token %}<input type="hidden" name="kind" value="brochure">
+          <div class="col-md-5">{% include "partials/field.html" with field=brochure_form.name %}</div>
+          <div class="col-md-4">{% include "partials/field.html" with field=brochure_form.phone %}</div>
+          <div class="col-md-3 d-grid align-items-end"><button class="btn btn-primary mt-md-4">Get brochure</button></div>
+          <div class="col-12">{% include "partials/field.html" with field=brochure_form.consent %}</div>
+          {{ brochure_form.website }}<div class="col-12" data-form-status hidden role="status"></div>
+        </form>
+      </section>
+
+      {% if units %}<section class="mb-4"><h2 class="h4">Units listed in {{ project.name }}</h2><div class="row g-3 row-cols-1 row-cols-md-2">{% for property in units %}<div class="col">{% include "partials/property_card.html" %}</div>{% endfor %}</div></section>{% endif %}
+      {% include "partials/faqs.html" with faq_title=project.name|add:" — FAQs" %}
+    </div>
+    <aside class="col-lg-4">
+      <div class="lister-card detail-card" id="enquire">
+        <h2 class="h5">Enquire about {{ project.name }}</h2>
+        <form method="post" action="{% url 'projects:enquire' project.pk %}" data-ajax="enquiry" novalidate>
+          {% csrf_token %}
+          {% include "partials/field.html" with field=enquiry_form.enquiry_type %}
+          {% include "partials/field.html" with field=enquiry_form.name %}
+          {% include "partials/field.html" with field=enquiry_form.phone %}
+          {% include "partials/field.html" with field=enquiry_form.email %}
+          <div data-visit-date hidden>{% include "partials/field.html" with field=enquiry_form.preferred_date %}</div>
+          {% include "partials/field.html" with field=enquiry_form.message %}
+          {% include "partials/field.html" with field=enquiry_form.consent %}
+          {{ enquiry_form.website }}
+          <button class="btn btn-accent w-100">Send enquiry</button>
+          <div data-form-status hidden role="status"></div>
+        </form>
+        <a class="btn btn-whatsapp w-100 mt-2" target="_blank" rel="noopener" href="https://wa.me/{{ site.whatsapp }}?text={{ 'I am interested in '|urlencode }}{{ project.name|urlencode }}"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+      </div>
+    </aside>
+  </div>
+  {% if similar %}<section class="mt-5"><h2 class="h3 mb-3">Other projects in {{ project.city.name }}</h2><div class="row g-3 row-cols-1 row-cols-md-3">{% for project in similar %}<div class="col">{% include "partials/project_card.html" %}</div>{% endfor %}</div></section>{% endif %}
+</div>
+<div class="mobile-contact-bar d-lg-none">
+  <a class="btn btn-whatsapp" target="_blank" rel="noopener" href="https://wa.me/{{ site.whatsapp }}?text={{ project.name|urlencode }}"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+  <a class="btn btn-primary" href="#brochure">Brochure</a>
+  <a class="btn btn-accent" href="#enquire">Enquire</a>
+</div>
+{% if images %}
+<div class="modal fade" id="galleryModal" tabindex="-1" aria-label="Photo gallery" aria-hidden="true"><div class="modal-dialog modal-xl modal-dialog-centered modal-fullscreen-md-down"><div class="modal-content bg-dark">
+  <div class="modal-header border-0"><button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body p-0"><div id="galleryCarousel" class="carousel slide"><div class="carousel-inner">{% for img in images %}<div class="carousel-item{% if forloop.first %} active{% endif %}"><img src="{{ img.image.url }}" class="d-block w-100" style="max-height:80vh;object-fit:contain" alt="{{ img.caption|default:project.name }}" loading="lazy"></div>{% endfor %}</div>
+  <button class="carousel-control-prev" type="button" data-bs-target="#galleryCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span></button>
+  <button class="carousel-control-next" type="button" data-bs-target="#galleryCarousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span></button></div></div>
+</div></div></div>
+{% endif %}
+{% jsonld project_schema %}
+{% endblock %}
+{% block extra_js %}<script>document.getElementById("galleryModal")?.addEventListener("shown.bs.modal",function(){bootstrap.Carousel.getOrCreateInstance(document.getElementById("galleryCarousel")).to(window.__slide||0);});</script>{% endblock %}

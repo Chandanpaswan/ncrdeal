@@ -1,0 +1,15 @@
+New enquiry on {{ site.site_name }}
+
+{% if item %}About: {{ item }}
+Link: {{ site_url }}{{ item.get_absolute_url }}
+{% endif %}Name: {{ enquiry.name }}
+Phone: +91 {{ enquiry.phone }}
+{% if enquiry.email %}Email: {{ enquiry.email }}
+{% endif %}Type: {{ enquiry.get_enquiry_type_display }}
+Source: {{ enquiry.get_source_display }}
+{% if enquiry.preferred_date %}Preferred visit date: {{ enquiry.preferred_date }}
+{% endif %}{% if enquiry.message %}
+Message:
+{{ enquiry.message }}
+{% endif %}
+Manage this lead: {{ site_url }}/dashboard/leads/{% if lead %}{{ lead.pk }}/{% endif %}

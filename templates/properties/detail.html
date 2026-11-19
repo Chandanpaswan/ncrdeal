@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% load ncr %}
+{% block title %}{{ property.meta_title|default:property.title }} | {{ property.price_label }} | {{ site.site_name }}{% endblock %}
+{% block meta_description %}{% if property.meta_description %}{{ property.meta_description }}{% else %}{{ property.title }} at {{ property.price_label }}{% if property.area_sqft %}, {{ property.area_sqft|floatformat:0 }} sq ft{% endif %}. {{ property.get_furnishing_display }} {{ property.get_possession_status_display|lower }}. {{ property.description|truncatechars:90 }}{% endif %}{% endblock %}
+{% block robots %}{% if property.is_noindex or is_preview %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ property.title }} — {{ property.price_label }}{% endblock %}
+{% block og_description %}{{ property.description|truncatechars:150 }}{% endblock %}
+{% block og_image %}{% if images %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ images.0.image.url }}">{% endif %}{% endblock %}
+{% block body_class %}has-contact-bar{% endblock %}
+{% block content %}
+<div class="container py-3">
+  {% if is_preview %}<div class="alert alert-warning">Preview — this listing is <strong>{{ property.get_status_display }}</strong> and not visible to the public.{% if property.rejection_reason %} Reason: {{ property.rejection_reason }}{% endif %}</div>{% endif %}
+  {% if property.is_sample %}<div class="alert alert-warning py-2 small mb-3"><strong>Sample listing.</strong> This is demonstration content and not a real property offer.</div>{% endif %}
+  {% breadcrumbs property.city.name property.city.get_absolute_url property.locality.name property.locality.get_absolute_url property.property_type.plural_name locality_url property.title "" %}
+
+  {% if images %}
+  <div class="gallery-grid mb-4">
+    {% for img in images|slice:":3" %}
+    <button type="button" data-bs-toggle="modal" data-bs-target="#galleryModal" data-bs-slide-to="{{ forloop.counter0 }}" aria-label="Open photo {{ forloop.counter }} of {{ images|length }}" onclick="window.__slide={{ forloop.counter0 }}">
+      <img src="{{ img.image.url }}" alt="{{ img.alt }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} width="1200" height="750">
+      {% if forloop.last and images|length > 3 %}<span class="more">+{{ images|length|add:"-3" }} photos</span>{% endif %}
+    </button>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="d-flex flex-wrap gap-1 mb-2">
+        {% if property.is_closed %}<span class="badge-ncr badge-closed">{{ property.get_status_display }}</span>{% endif %}
+        {% if property.is_verified %}<span class="badge-ncr badge-verified"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Verified</span>{% endif %}
+        {% if property.rera_id %}<span class="badge-ncr badge-rera">RERA {{ property.rera_id }}</span>{% endif %}
+        {% if property.is_featured %}<span class="badge-ncr badge-featured">Featured</span>{% endif %}
+        <span class="badge-ncr badge-{{ property.posted_by_type }}">{{ property.get_posted_by_type_display }}</span>
+        <span class="badge-ncr badge-owner">{{ property.get_possession_status_display }}</span>
+      </div>
+      <h1 class="h2 mb-1">{{ property.title }}</h1>
+      <p class="text-muted mb-2"><i class="bi bi-geo-alt" aria-hidden="true"></i> {% if property.project %}<a href="{{ property.project.get_absolute_url }}">{{ property.project.name }}</a>, {% elif property.society_name %}{{ property.society_name }}, {% endif %}<a href="{{ property.locality.get_absolute_url }}">{{ property.locality.name }}</a>, {{ property.city.name }}</p>
+      <div class="d-flex flex-wrap align-items-baseline gap-3 mb-3">
+        <span class="price" style="font-size:28px">{{ property.price_label }}</span>
+        {% if property.price_per_sqft %}<span class="psf">{{ property.price_per_sqft|inr }} per sq ft</span>{% endif %}
+        {% if property.price_negotiable %}<span class="badge text-bg-light border">Negotiable</span>{% endif %}
+        {% if emi_estimate %}<a href="#emi" class="small">EMI from {{ emi_estimate|inr }}/month</a>{% endif %}
+      </div>
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        <button type="button" class="btn btn-sm btn-outline-danger" data-fav="{{ property.pk }}" aria-pressed="{{ is_favourite|yesno:'true,false' }}"><i class="bi bi-heart" aria-hidden="true"></i> Save</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" data-share="{{ request.scheme }}://{{ request.get_host }}{{ property.get_absolute_url }}"><i class="bi bi-share" aria-hidden="true"></i> Share</button>
+        <label class="btn btn-sm btn-outline-secondary mb-0"><input type="checkbox" class="form-check-input me-1" data-compare="{{ property.pk }}" {% if in_compare %}checked{% endif %}> Compare</label>
+        <button type="button" class="btn btn-sm btn-link text-muted" data-bs-toggle="modal" data-bs-target="#reportModal"><i class="bi bi-flag" aria-hidden="true"></i> Report</button>
+      </div>
+
+      <section class="mb-4" aria-labelledby="facts-h">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 id="facts-h" class="h4 mb-0">Key facts</h2>
+          {% if property.area_sqft %}<div><label for="area-unit-toggle" class="visually-hidden">Area unit</label>
+            <select id="area-unit-toggle" class="form-select form-select-sm"><option value="sqft">sq ft</option><option value="sqm">sq m</option><option value="sqyd">sq yd</option></select></div>{% endif %}
+        </div>
+        <dl class="key-facts">
+          {% if property.bedrooms %}<div><dt>Configuration</dt><dd>{{ property.bedrooms }} BHK{% if property.bathrooms %}, {{ property.bathrooms }} bath{% endif %}{% if property.balconies %}, {{ property.balconies }} balcony{% endif %}</dd></div>{% endif %}
+          {% if property.area_sqft %}<div><dt>{% if property.super_area %}Super area{% elif property.carpet_area %}Carpet area{% else %}Plot area{% endif %}</dt><dd data-area-sqft="{{ property.area_sqft }}">{{ property.area_sqft|floatformat:0|num }} sq ft</dd></div>{% endif %}
+          {% if property.carpet_area and property.super_area %}<div><dt>Carpet area</dt><dd>{{ property.carpet_area|floatformat:0|num }} {{ property.get_area_unit_display }}</dd></div>{% endif %}
+          {% if property.floor_number is not None %}<div><dt>Floor</dt><dd>{{ property.floor_number }}{% if property.total_floors %} of {{ property.total_floors }}{% endif %}</dd></div>{% endif %}
+          {% if property.facing %}<div><dt>Facing</dt><dd>{{ property.get_facing_display }}</dd></div>{% endif %}
+          {% if property.furnishing %}<div><dt>Furnishing</dt><dd>{{ property.get_furnishing_display }}</dd></div>{% endif %}
+          <div><dt>Possession</dt><dd>{{ property.get_possession_status_display }}{% if property.possession_date %} ({{ property.possession_date|date:"M Y" }}){% endif %}</dd></div>
+          {% if property.age_of_property %}<div><dt>Age</dt><dd>{{ property.get_age_of_property_display }}</dd></div>{% endif %}
+          {% if property.ownership %}<div><dt>Ownership</dt><dd>{{ property.get_ownership_display }}</dd></div>{% endif %}
+          {% if property.parking %}<div><dt>Parking</dt><dd>{{ property.get_parking_display }}</dd></div>{% endif %}
+          {% if property.maintenance_charges %}<div><dt>Maintenance</dt><dd>{{ property.maintenance_charges|inr }}/month</dd></div>{% endif %}
+          {% if property.security_deposit %}<div><dt>Security deposit</dt><dd>{{ property.security_deposit|inr }}</dd></div>{% endif %}
+          <div><dt>Posted</dt><dd>{% if property.published_at %}{{ property.published_at|timesince }} ago{% else %}—{% endif %}</dd></div>
+          <div><dt>Views</dt><dd>{{ property.views_count|num }}</dd></div>
+        </dl>
+      </section>
+
+      {% if property.description %}
+      <section class="mb-4" aria-labelledby="desc-h"><h2 id="desc-h" class="h4">About this property</h2><div class="prose">{{ property.description|linebreaks }}</div></section>
+      {% endif %}
+
+      {% if property.video_url or property.virtual_tour_url %}
+      <section class="mb-4"><h2 class="h4">Video &amp; tour</h2>
+        {% if property.video_url %}<a class="btn btn-outline-primary me-2" href="{{ property.video_url }}" target="_blank" rel="noopener"><i class="bi bi-play-circle" aria-hidden="true"></i> Watch video</a>{% endif %}
+        {% if property.virtual_tour_url %}<a class="btn btn-outline-primary" href="{{ property.virtual_tour_url }}" target="_blank" rel="noopener"><i class="bi bi-badge-vr" aria-hidden="true"></i> 360° tour</a>{% endif %}
+      </section>
+      {% endif %}
+
+      {% if amenities %}
+      <section class="mb-4" aria-labelledby="am-h"><h2 id="am-h" class="h4">Amenities</h2>
+        <ul class="amenity-list">{% for a in amenities %}<li><i class="bi {{ a.icon }}" aria-hidden="true"></i>{{ a.name }}</li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+
+      <section class="mb-4" aria-labelledby="loc-h"><h2 id="loc-h" class="h4">Location &amp; nearby</h2>
+        {% if map %}
+        <iframe class="map-embed mb-3" title="Map of {{ property.locality.name }}" loading="lazy" referrerpolicy="no-referrer"
+          src="https://www.openstreetmap.org/export/embed.html?bbox={{ map.bbox }}&amp;layer=mapnik&amp;marker={{ map.lat }}%2C{{ map.lng }}"></iframe>
+        <a class="small d-inline-block mb-3" href="https://www.openstreetmap.org/?mlat={{ map.lat }}&amp;mlon={{ map.lng }}#map=15/{{ map.lat }}/{{ map.lng }}" target="_blank" rel="noopener">Open larger map</a>
+        {% endif %}
+        {% if landmarks %}
+        <ul class="list-unstyled row g-2">{% for l in landmarks %}<li class="col-md-6"><i class="bi {{ l.icon }} text-primary me-2" aria-hidden="true"></i>{{ l.name }} <span class="text-muted small">· {{ l.get_landmark_type_display }}{% if l.distance_km %} · {{ l.distance_km }} km{% endif %}</span></li>{% endfor %}</ul>
+        {% endif %}
+        <a href="{{ property.locality.get_absolute_url }}">Read the {{ property.locality.name }} locality guide →</a>
+      </section>
+
+      {% if emi_loan %}
+      <section id="emi" class="detail-card mb-4" aria-labelledby="emi-h" data-emi>
+        <h2 id="emi-h" class="h4">EMI calculator</h2>
+        <div class="row g-3 align-items-end">
+          <div class="col-md-4"><label class="form-label" for="emi-amount">Loan amount (₹)</label><input id="emi-amount" class="form-control" type="number" name="amount" value="{{ emi_loan }}" min="0" step="10000"></div>
+          <div class="col-6 col-md-4"><label class="form-label" for="emi-rate">Interest rate (%)</label><input id="emi-rate" class="form-control" type="number" name="rate" value="8.5" min="0" max="20" step="0.05"></div>
+          <div class="col-6 col-md-4"><label class="form-label" for="emi-years">Tenure (years)</label><input id="emi-years" class="form-control" type="number" name="years" value="20" min="1" max="30"></div>
+        </div>
+        <div class="row text-center mt-3 g-2">
+          <div class="col-4"><div class="small text-muted">Monthly EMI</div><div class="fw-bold fs-5" data-out="emi">—</div></div>
+          <div class="col-4"><div class="small text-muted">Total interest</div><div class="fw-semibold" data-out="interest">—</div></div>
+          <div class="col-4"><div class="small text-muted">Total payable</div><div class="fw-semibold" data-out="total">—</div></div>
+        </div>
+        <p class="small text-muted mt-2 mb-0">Assumes 80% loan-to-value. <a href="{% url 'tools:emi' %}">Full EMI calculator</a></p>
+      </section>
+      {% endif %}
+    </div>
+
+    <aside class="col-lg-4" aria-label="Contact the lister">
+      <div class="lister-card d-grid gap-3">
+        <div class="detail-card" id="enquire">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="kpi-icon" style="width:48px;height:48px;border-radius:50%;background:#eef3f9;display:grid;place-items:center"><i class="bi bi-person fs-4 text-primary" aria-hidden="true"></i></div>
+            <div><div class="fw-semibold">{% if property.lister.profile.slug and property.posted_by_type != 'owner' %}<a href="{{ property.lister.profile.get_absolute_url }}">{{ property.lister_name }}</a>{% else %}{{ property.lister_name }}{% endif %}</div>
+              <div class="small text-muted">{{ property.get_posted_by_type_display }}{% if property.lister.profile.is_verified %} · <span class="text-success"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Verified</span>{% endif %}{% if property.lister.profile.rera_number %} · RERA {{ property.lister.profile.rera_number }}{% endif %}</div></div>
+          </div>
+          <div class="d-grid gap-2 mb-3">
+            <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#revealBox" aria-expanded="false" aria-controls="revealBox"><i class="bi bi-telephone" aria-hidden="true"></i> View phone number</button>
+            <a class="btn btn-whatsapp" target="_blank" rel="noopener" data-track="whatsapp:{{ property.pk }}" href="https://wa.me/{{ property.lister.profile.whatsapp|default:site.whatsapp }}?text={{ 'Hi, I am interested in this property on NCR Deal: '|urlencode }}{{ property.title|urlencode }}%20{{ request.scheme }}://{{ request.get_host }}{{ property.get_absolute_url|urlencode }}"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+          </div>
+          <div class="collapse" id="revealBox">
+            <form method="post" action="{% url 'properties:reveal' property.pk %}" data-ajax="reveal" data-target="#revealResult" novalidate class="border rounded p-3 mb-3 bg-soft">
+              {% csrf_token %}
+              <p class="small mb-2">Share your name and mobile to see the number. The lister will know you're interested.</p>
+              {% include "partials/field.html" with field=reveal_form.name %}
+              {% include "partials/field.html" with field=reveal_form.phone %}
+              {% include "partials/field.html" with field=reveal_form.consent %}
+              {{ reveal_form.website }}
+              <button class="btn btn-primary w-100">Show number</button>
+            </form>
+            <div id="revealResult" class="alert alert-success" hidden><i class="bi bi-telephone" aria-hidden="true"></i> <a data-phone data-track="call:{{ property.pk }}" class="fw-bold fs-5" href="#">…</a></div>
+          </div>
+          <h2 class="h5">Send an enquiry</h2>
+          <form method="post" action="{% url 'properties:enquire' property.pk %}" data-ajax="enquiry" novalidate>
+            {% csrf_token %}
+            {% include "partials/field.html" with field=enquiry_form.enquiry_type %}
+            {% include "partials/field.html" with field=enquiry_form.name %}
+            {% include "partials/field.html" with field=enquiry_form.phone %}
+            {% include "partials/field.html" with field=enquiry_form.email %}
+            <div data-visit-date hidden>{% include "partials/field.html" with field=enquiry_form.preferred_date %}</div>
+            {% include "partials/field.html" with field=enquiry_form.message %}
+            {% include "partials/field.html" with field=enquiry_form.consent %}
+            {{ enquiry_form.website }}
+            <button class="btn btn-accent w-100" type="submit">Send enquiry</button>
+            <div data-form-status hidden role="status"></div>
+          </form>
+        </div>
+        <div class="small text-muted px-1">Listing ID {{ property.pk }} · Never pay a token amount before visiting the property and verifying documents.</div>
+      </div>
+    </aside>
+  </div>
+
+  {% if more_in_project %}
+  <section class="mt-5"><h2 class="h3 mb-3">More in {{ property.project.name }}</h2>
+    <div class="row g-3 row-cols-1 row-cols-md-2 row-cols-lg-4">{% for property in more_in_project %}<div class="col">{% include "partials/property_card.html" %}</div>{% endfor %}</div>
+  </section>
+  {% endif %}
+  {% if similar %}
+  <section class="mt-5"><h2 class="h3 mb-3">Similar properties</h2>
+    <div class="row g-3 row-cols-1 row-cols-md-2 row-cols-lg-4">{% for property in similar %}<div class="col">{% include "partials/property_card.html" %}</div>{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+
+<div class="mobile-contact-bar d-lg-none">
+  <button class="btn btn-primary" type="button" onclick="document.getElementById('revealBox').classList.add('show');document.getElementById('enquire').scrollIntoView({behavior:'smooth'})"><i class="bi bi-telephone" aria-hidden="true"></i> Call</button>
+  <a class="btn btn-whatsapp" target="_blank" rel="noopener" data-track="whatsapp:{{ property.pk }}" href="https://wa.me/{{ property.lister.profile.whatsapp|default:site.whatsapp }}?text={{ property.title|urlencode }}%20{{ request.scheme }}://{{ request.get_host }}{{ property.get_absolute_url|urlencode }}"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+  <a class="btn btn-accent" href="#enquire">Enquire</a>
+</div>
+
+{% if images %}
+<div class="modal fade" id="galleryModal" tabindex="-1" aria-label="Photo gallery" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-fullscreen-md-down">
+    <div class="modal-content bg-dark">
+      <div class="modal-header border-0"><span class="text-white small">{{ property.title }}</span><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body p-0">
+        <div id="galleryCarousel" class="carousel slide" data-bs-touch="true">
+          <div class="carousel-inner">
+            {% for img in images %}<div class="carousel-item{% if forloop.first %} active{% endif %}"><img src="{{ img.image.url }}" class="d-block w-100" style="max-height:80vh;object-fit:contain" alt="{{ img.alt }}" loading="lazy"><p class="text-center text-white-50 small py-2 mb-0">{{ forloop.counter }} / {{ images|length }}{% if img.caption %} · {{ img.caption }}{% endif %}</p></div>{% endfor %}
+          </div>
+          <button class="carousel-control-prev" type="button" data-bs-target="#galleryCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span></button>
+          <button class="carousel-control-next" type="button" data-bs-target="#galleryCarousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportLabel" aria-hidden="true">
+  <div class="modal-dialog"><form class="modal-content" method="post" action="{% url 'properties:report' property.pk %}">
+    {% csrf_token %}
+    <div class="modal-header"><h2 class="modal-title h5" id="reportLabel">Report this listing</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">{% for f in report_form %}{% include "partials/field.html" with field=f %}{% endfor %}</div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger">Submit report</button></div>
+  </form></div>
+</div>
+
+{% jsonld listing_schema %}
+{% endblock %}
+{% block extra_js %}
+<script>
+  document.getElementById("galleryModal")?.addEventListener("shown.bs.modal", function () {
+    bootstrap.Carousel.getOrCreateInstance(document.getElementById("galleryCarousel")).to(window.__slide || 0);
+  });
+</script>
+{% endblock %}

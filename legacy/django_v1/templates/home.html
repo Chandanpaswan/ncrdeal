@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% load static property_extras %}
+
+{% block extra_head %}
+<link rel="preload" as="image" href="{% static 'img/hero.jpg' %}" fetchpriority="high">
+{% endblock %}
+
+{% block content %}
+<section class="hero hero-home" aria-labelledby="hero-heading">
+  <div class="hero-bg">
+    <img src="{% static 'img/hero.jpg' %}" alt="Modern residential buildings in Delhi NCR" width="1600" height="1067" loading="eager" fetchpriority="high" decoding="async">
+  </div>
+  <div class="hero-content">
+    <span class="hero-tag">Delhi NCR property search</span>
+    <h1 id="hero-heading">Find a place that feels like <span class="accent">home</span></h1>
+    <p class="hero-subtitle">Browse homes, plots and commercial spaces for sale and rent across Gurugram, Noida, Greater Noida, Ghaziabad, Faridabad and Delhi.</p>
+    <div class="hero-actions">
+      <a class="btn btn-secondary" href="{% url 'properties:list' %}">Explore Properties</a>
+      <a class="btn btn-outline hero-outline" href="{% url 'properties:submit_property' %}">List Your Property</a>
+    </div>
+  </div>
+</section>
+
+<section class="search-bar home-search" aria-labelledby="search-heading">
+  <div class="search-tabs" role="navigation" aria-label="Property search shortcuts">
+    <a class="search-tab active" href="{% url 'properties:list' %}?listing_type=sale" aria-current="page">Buy</a>
+    <a class="search-tab" href="{% url 'properties:list' %}?listing_type=rent">Rent</a>
+    <a class="search-tab" href="{% url 'properties:list' %}?commercial=1">Commercial</a>
+    <a class="search-tab" href="{% url 'properties:list' %}?new_projects=1">New Projects</a>
+  </div>
+  <h2 class="sr-only" id="search-heading">Search properties</h2>
+  <form class="search-bar-inner" action="{% url 'properties:list' %}" method="get">
+    <div class="search-field">
+      <label for="home-purpose">Looking to</label>
+      <div class="select-wrap">
+        <select id="home-purpose" name="listing_type">
+          <option value="">Buy or rent</option>
+          <option value="sale">Buy</option>
+          <option value="rent">Rent</option>
+        </select>
+        <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+      </div>
+    </div>
+    <div class="search-field">
+      <label for="{{ search_form.category.id_for_label }}">Property type</label>
+      <div class="select-wrap">
+        {{ search_form.category }}
+        <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+      </div>
+    </div>
+    <div class="search-field">
+      <label for="{{ search_form.location.id_for_label }}">City or locality</label>
+      <div class="select-wrap">
+        {{ search_form.location }}
+        <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+      </div>
+    </div>
+    <div class="search-field">
+      <label for="home-budget">Maximum budget</label>
+      <div class="select-wrap">
+        <select id="home-budget" name="max_price">
+          <option value="">Any budget</option>
+          <option value="5000000">Up to ₹50 Lac</option>
+          <option value="10000000">Up to ₹1 Cr</option>
+          <option value="25000000">Up to ₹2.5 Cr</option>
+          <option value="50000000">Up to ₹5 Cr</option>
+          <option value="100000000">Up to ₹10 Cr</option>
+        </select>
+        <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+      </div>
+    </div>
+    <div class="search-field">
+      <label for="{{ search_form.bedrooms.id_for_label }}">Bedrooms</label>
+      <div class="select-wrap">
+        {{ search_form.bedrooms }}
+        <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+      </div>
+    </div>
+    <button class="search-btn" type="submit">
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      Search
+    </button>
+  </form>
+</section>
+
+<section class="trust-bar" aria-label="Directory statistics">
+  <div class="container">
+    <div class="trust-item">
+      <div class="num">{{ stats.properties }}</div>
+      <div class="label">Sample listings</div>
+    </div>
+    <div class="trust-item">
+      <div class="num">{{ stats.locations }}</div>
+      <div class="label">Delhi NCR locations</div>
+    </div>
+    <div class="trust-item">
+      <div class="num">{{ stats.guides }}</div>
+      <div class="label">Property guides</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="featured-heading">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-tag">Selected properties</span>
+        <h2 class="section-title" id="featured-heading">Featured listings</h2>
+      </div>
+      <a class="section-link" href="{% url 'properties:list' %}">View all properties</a>
+    </div>
+    {% if featured_properties %}
+    <div class="card-grid-3">
+      {% for property in featured_properties %}
+        {% include "partials/property_card.html" %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="listing-empty">
+      <h3>No listings yet</h3>
+      <p>Approved properties will appear here once they are added by the team.</p>
+      <a class="btn btn-primary" href="{% url 'properties:submit_property' %}">List your property</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-muted" aria-labelledby="latest-heading">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-tag">Just added</span>
+        <h2 class="section-title" id="latest-heading">Latest properties</h2>
+      </div>
+      <a class="section-link" href="{% url 'properties:list' %}">Browse the full list</a>
+    </div>
+    {% if latest_properties %}
+    <div class="card-grid-3">
+      {% for property in latest_properties %}
+        {% include "partials/property_card.html" %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="listing-empty">
+      <h3>Nothing published yet</h3>
+      <p>New listings appear after staff approval. Check back shortly.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% if locations %}
+<section class="section" aria-labelledby="locations-heading">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-tag">Where to look</span>
+        <h2 class="section-title" id="locations-heading">Popular locations</h2>
+      </div>
+      <a class="section-link" href="{% url 'properties:list' %}">All Delhi NCR</a>
+    </div>
+    <div class="location-grid">
+      {% for location in locations %}
+      <a class="location-tile" href="{{ location.get_absolute_url }}">
+        <span class="location-tile-icon material-symbols-outlined" aria-hidden="true">location_on</span>
+        <span>
+          <strong>{{ location.full_name }}</strong>
+          <small>{{ location.listing_count }} listing{{ location.listing_count|pluralize }}</small>
+        </span>
+        <span class="material-symbols-outlined location-arrow" aria-hidden="true">arrow_forward</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if categories %}
+<section class="categories-section section-muted" aria-labelledby="categories-heading">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-tag">Property types</span>
+        <h2 class="section-title" id="categories-heading">Explore by category</h2>
+      </div>
+    </div>
+    <div class="category-grid">
+      {% for category in categories %}
+      <a class="category-card" href="{{ category.get_absolute_url }}">
+        <span class="material-symbols-outlined" aria-hidden="true">{% if category.is_commercial %}business_center{% elif 'plot' in category.slug %}landscape{% elif 'villa' in category.slug or 'house' in category.slug %}house{% else %}apartment{% endif %}</span>
+        <h3>{{ category.name }}</h3>
+        <p>{{ category.listing_count }} listing{{ category.listing_count|pluralize }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if new_projects %}
+<section class="section" aria-labelledby="projects-heading">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-tag">Under construction and new launch</span>
+        <h2 class="section-title" id="projects-heading">New projects</h2>
+      </div>
+      <a class="section-link" href="{% url 'properties:list' %}?new_projects=1">See all new projects</a>
+    </div>
+    <div class="card-grid-3">
+      {% for property in new_projects %}
+        {% include "partials/property_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section-muted" aria-labelledby="why-heading">
+  <div class="container">
+    <div class="why-grid">
+      <div>
+        <span class="section-tag">Why NCRDeal.in</span>
+        <h2 class="section-title" id="why-heading">Clear property information, without the noise</h2>
+        <p class="section-intro">A focused Delhi NCR directory for buyers, tenants, owners and investors. No fake ratings, invented reviews or unverified badges.</p>
+        <a class="btn btn-primary" href="{% url 'properties:list' %}">Start exploring</a>
+      </div>
+      <ul class="why-list">
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
+          <div><h3>Approval before publication</h3><p>Owner submissions are reviewed by staff before they appear publicly.</p></div>
+        </li>
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+          <div><h3>Useful search filters</h3><p>Filter by transaction type, category, locality, budget, configuration and area.</p></div>
+        </li>
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">contact_phone</span>
+          <div><h3>Enquiries that are saved</h3><p>Your enquiry is stored for the team to follow up; calls and WhatsApp chats open directly.</p></div>
+        </li>
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">location_city</span>
+          <div><h3>Built for Delhi NCR</h3><p>Localities across Gurugram, Noida, Greater Noida, Ghaziabad, Faridabad and Delhi.</p></div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="owner-cta" aria-labelledby="owner-heading">
+  <div class="owner-cta-inner">
+    <div class="owner-cta-copy">
+      <span class="section-tag">For owners and agents</span>
+      <h2 id="owner-heading">Have a property to list?</h2>
+      <p>Send us the details and photographs. Every submission is checked before publication, so buyers and tenants see a cleaner list.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{% url 'properties:submit_property' %}">Submit your property</a>
+        <a class="btn btn-outline" href="{% url 'properties:contact' %}">Talk to the team</a>
+      </div>
+    </div>
+    <div class="owner-cta-image">
+      <img src="{% static 'img/about.jpg' %}" alt="Sample villa exterior used for demonstration" width="512" height="512" loading="lazy" decoding="async">
+    </div>
+  </div>
+</section>
+
+{% if guides %}
+<section class="section" aria-labelledby="guides-heading">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-tag">Research first</span>
+        <h2 class="section-title" id="guides-heading">Property guides</h2>
+      </div>
+      <a class="section-link" href="{% url 'properties:guide_list' %}">All guides</a>
+    </div>
+    <div class="guide-grid">
+      {% for guide in guides %}
+      <article class="guide-card fade">
+        <a class="guide-card-img" href="{{ guide.get_absolute_url }}" aria-label="Read {{ guide.title }}">
+          {% if guide.image %}
+          <img src="{{ guide.image.url }}" alt="{{ guide.title }}" loading="lazy" decoding="async" width="1000" height="600">
+          {% else %}
+          <span class="img-placeholder" aria-hidden="true"><span class="material-symbols-outlined">menu_book</span></span>
+          {% endif %}
+        </a>
+        <p class="blog-category">{{ guide.category }}</p>
+        <h3><a href="{{ guide.get_absolute_url }}">{{ guide.title }}</a></h3>
+        <p class="excerpt">{{ guide.excerpt }}</p>
+        <a class="read-more" href="{{ guide.get_absolute_url }}">Read guide <span aria-hidden="true">&rarr;</span></a>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if faqs %}
+<section class="section section-muted" aria-labelledby="faq-heading">
+  <div class="container faq-wrap">
+    <div>
+      <span class="section-tag">Common questions</span>
+      <h2 class="section-title" id="faq-heading">Frequently asked questions</h2>
+      <p class="section-intro">Straight answers about listings, visits and enquiries. If something is missing, contact the team.</p>
+    </div>
+    <div class="faq-list">
+      {% for faq in faqs %}
+      <details class="faq-item">
+        <summary>{{ faq.question }}<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+        <p>{{ faq.answer }}</p>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="contact-band" aria-labelledby="contact-band-heading">
+  <div class="container contact-band-inner">
+    <div>
+      <span class="section-tag">Need help?</span>
+      <h2 id="contact-band-heading">Speak to the NCRDeal.in team</h2>
+      <p>Ask about a listing, request a visit or get help with a property submission.</p>
+    </div>
+    <div class="contact-band-actions">
+      {% if site_config.phone and site_config.phone_link %}
+      <a class="btn btn-primary" href="tel:{{ site_config.phone_link }}" data-track-channel="call"><span class="material-symbols-outlined" aria-hidden="true">call</span> {{ site_config.phone }}</a>
+      {% endif %}
+      {% if site_config.whatsapp %}
+      <a class="btn btn-whatsapp" href="https://wa.me/{{ site_config.whatsapp }}" target="_blank" rel="noopener" data-track-channel="whatsapp">WhatsApp us</a>
+      {% endif %}
+      <a class="btn btn-outline" href="{% url 'properties:contact' %}">Send an enquiry</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+<div class="table-responsive">
+<table class="table table-ncr align-middle table-cards mb-0">
+  <thead><tr><th scope="col">Name</th><th scope="col">Phone</th><th scope="col">About</th><th scope="col">Source</th><th scope="col">Status</th><th scope="col">Follow-up</th><th scope="col">Received</th></tr></thead>
+  <tbody>
+  {% for lead in leads %}
+  <tr class="{% if lead.is_overdue %}overdue{% endif %}">
+    <td data-label="Name"><a href="{% url 'dashboard:lead_detail' lead.pk %}" class="fw-semibold">{{ lead.enquiry.name }}</a>{% if lead.priority == 'hot' %} <span class="badge bg-danger">Hot</span>{% endif %}</td>
+    <td data-label="Phone"><a href="tel:+91{{ lead.enquiry.phone }}">{{ lead.enquiry.phone }}</a></td>
+    <td data-label="About" class="small">{{ lead.enquiry.subject|default:lead.enquiry.get_enquiry_type_display|truncatechars:40 }}</td>
+    <td data-label="Source" class="small">{{ lead.enquiry.get_source_display }}</td>
+    <td data-label="Status">{% status_badge lead.status lead.get_status_display %}</td>
+    <td data-label="Follow-up" class="small">{% if lead.next_follow_up %}{{ lead.next_follow_up|date:"j M, H:i" }}{% if lead.is_overdue %} <span class="text-danger">overdue</span>{% endif %}{% else %}—{% endif %}</td>
+    <td data-label="Received" class="small text-muted">{{ lead.created_at|timesince }} ago</td>
+  </tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">No leads yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>

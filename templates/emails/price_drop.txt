@@ -1,0 +1,5 @@
+Hi {{ user.display_name }},
+
+A property you saved has dropped in price:
+{{ property.title }} — now {{ property.price_label }}
+{{ site_url }}{{ property.get_absolute_url }}

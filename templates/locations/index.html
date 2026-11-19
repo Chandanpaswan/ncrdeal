@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Localities in Delhi NCR — Sector &amp; Colony Guides | {{ site.site_name }}{% endblock %}
+{% block meta_description %}Guides to every locality and sector in Delhi, Noida, Greater Noida, Gurugram, Ghaziabad and Faridabad: prices, connectivity and listings.{% endblock %}
+{% block content %}
+<div class="container py-4">
+  {% breadcrumbs "Localities" "" %}
+  <h1>Delhi NCR locality guides</h1>
+  <p class="text-muted">Prices, connectivity, schools and live listings for each sector and colony.</p>
+  {% for c in cities %}
+  <section class="mb-5">
+    <h2 class="h3"><a href="{{ c.get_absolute_url }}" class="text-decoration-none">{{ c.name }}</a> <span class="text-muted fs-6">{{ c.n }} listings</span></h2>
+    <div class="row g-2 row-cols-2 row-cols-md-3 row-cols-lg-4">
+      {% for loc in c.localities.all %}{% if loc.is_active %}<div class="col"><a class="tile py-2" href="{{ loc.get_absolute_url }}">{{ loc.name }}{% if loc.avg_price_sqft %}<div class="small text-muted">{{ loc.avg_price_sqft|inr }}/sq ft</div>{% endif %}</a></div>{% endif %}{% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}
