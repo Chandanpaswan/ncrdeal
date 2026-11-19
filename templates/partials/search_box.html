@@ -1,0 +1,43 @@
+{# Hero search: Buy / Rent / Projects / Commercial / Plots tabs (tab 02) #}
+<form class="search-card" method="get" action="{% url 'properties:search' %}" data-default-action="{% url 'properties:search' %}" role="search" aria-label="Property search">
+  <div class="search-tabs" role="tablist" aria-label="Search type" data-search-tabs>
+    <button type="button" role="tab" aria-selected="true" data-listing="sale">Buy</button>
+    <button type="button" role="tab" aria-selected="false" data-listing="rent">Rent</button>
+    <button type="button" role="tab" aria-selected="false" data-projects="1" data-action="{% url 'projects:list' %}">New Projects</button>
+    <button type="button" role="tab" aria-selected="false" data-category="commercial">Commercial</button>
+    <button type="button" role="tab" aria-selected="false" data-listing="sale" data-type="residential-plot">Plots / Land</button>
+  </div>
+  <div class="search-body">
+    <input type="hidden" name="listing" value="sale">
+    <input type="hidden" name="category" value="" disabled>
+    <input type="hidden" name="city" value="">
+    <input type="hidden" name="locality" value="">
+    <div class="row g-2 align-items-end">
+      <div class="col-lg-5">
+        <label for="hero-q" class="form-label small text-muted mb-1">City, locality or project</label>
+        <div><input id="hero-q" name="q" type="search" class="form-control form-control-lg" placeholder="e.g. Sector 150 Noida, DLF Phase 3" autocomplete="off" data-autocomplete></div>
+      </div>
+      <div class="col-6 col-lg-2" data-hide-for-projects>
+        <label for="hero-type" class="form-label small text-muted mb-1">Property type</label>
+        <select id="hero-type" name="type" class="form-select form-select-lg">
+          <option value="">All types</option>
+          {% for t in types %}<option value="{{ t.slug }}">{{ t.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-3" data-hide-for-projects>
+        <label for="hero-budget" class="form-label small text-muted mb-1">Budget</label>
+        <select id="hero-budget" name="budget_max" class="form-select form-select-lg" data-budget-set="sale">
+          <option value="">Any budget</option>
+          {% for b in sale_budgets %}<option value="{{ b }}">Up to {{ b|price }}</option>{% endfor %}
+        </select>
+        <select name="budget_max" class="form-select form-select-lg" data-budget-set="rent" aria-label="Monthly rent budget" hidden disabled>
+          <option value="">Any rent</option>
+          {% for b in rent_budgets %}<option value="{{ b }}">Up to {{ b|price }}/mo</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-2 d-grid">
+        <button class="btn btn-accent btn-lg" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Search</button>
+      </div>
+    </div>
+  </div>
+</form>

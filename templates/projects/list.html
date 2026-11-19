@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}New Projects in {% if city %}{{ city.name }}{% else %}Delhi NCR{% endif %} — RERA Launches &amp; Price Lists | {{ site.site_name }}{% endblock %}
+{% block meta_description %}New residential and commercial projects in {% if city %}{{ city.name }}{% else %}Delhi NCR{% endif %}: configurations, price ranges, possession dates and RERA IDs.{% endblock %}
+{% block content %}
+<div class="container py-4">
+  {% if city %}{% breadcrumbs "New projects" "/projects/" city.name "" %}{% else %}{% breadcrumbs "New projects" "" %}{% endif %}
+  <h1>New projects in {% if city %}{{ city.name }}{% else %}Delhi NCR{% endif %}</h1>
+  <div class="d-flex flex-wrap gap-2 my-3">
+    <a class="btn btn-sm rounded-pill {% if not city %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'projects:list' %}">All cities</a>
+    {% for c in cities %}<a class="btn btn-sm rounded-pill {% if city == c %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'projects:city_list' c.slug %}">{{ c.name }}</a>{% endfor %}
+  </div>
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-sm btn-light border{% if not status %} active{% endif %}" href="?">Any status</a>
+    {% for v, l in statuses %}<a class="btn btn-sm btn-light border{% if status == v %} active{% endif %}" href="?status={{ v }}">{{ l }}</a>{% endfor %}
+  </div>
+  {% if page_obj.object_list %}
+  <div class="row g-3 row-cols-1 row-cols-md-2 row-cols-lg-3">{% for project in page_obj %}<div class="col">{% include "partials/project_card.html" %}</div>{% endfor %}</div>
+  {% include "partials/pagination.html" %}
+  {% else %}
+  <div class="empty-state"><i class="bi bi-buildings" aria-hidden="true"></i><p class="mt-2">No projects match yet. <a href="{% url 'projects:list' %}">See all projects</a>.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

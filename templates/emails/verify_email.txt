@@ -1,0 +1,6 @@
+Hi {{ user.display_name }},
+
+Please confirm your email address for {{ site.site_name }}:
+{{ link }}
+
+This link is valid for 72 hours. If you didn't create an account, you can ignore this email.

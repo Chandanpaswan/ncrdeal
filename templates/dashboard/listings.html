@@ -1,0 +1,40 @@
+{% extends "dashboard/base.html" %}
+{% block title %}My listings | {{ site.site_name }}{% endblock %}
+{% block dash_title %}My listings{% endblock %}
+{% block dash %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a class="btn btn-sm btn-light border{% if not status %} active{% endif %}" href="?">All</a>
+  {% for v, l in statuses %}<a class="btn btn-sm btn-light border{% if status == v %} active{% endif %}" href="?status={{ v }}">{{ l }}</a>{% endfor %}
+</div>
+<div class="dash-card"><div class="table-responsive"><table class="table table-ncr align-middle mb-0 table-cards">
+  <thead><tr><th scope="col">Listing</th><th scope="col">Price</th><th scope="col">Status</th><th scope="col">Views</th><th scope="col">Leads</th><th scope="col">Expires</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+  <tbody>
+  {% for p in page_obj %}
+  <tr>
+    <td data-label="Listing"><div class="d-flex gap-2 align-items-center">{% with c=p.cover_image %}{% if c %}<img src="{{ c.image.url }}" class="thumb" alt="">{% else %}<span class="thumb d-inline-block"></span>{% endif %}{% endwith %}
+      <div><a href="{{ p.get_absolute_url }}" class="fw-semibold">{{ p.title|truncatechars:50 }}</a><div class="small text-muted">#{{ p.pk }} · {{ p.locality.name }}</div>{% if p.status == 'rejected' and p.rejection_reason %}<div class="small text-danger">{{ p.rejection_reason|truncatechars:80 }}</div>{% endif %}</div></div></td>
+    <td data-label="Price">{{ p.price_label }}</td>
+    <td data-label="Status">{% status_badge p.status p.get_status_display %}</td>
+    <td data-label="Views">{{ p.views_count }}</td>
+    <td data-label="Leads">{{ p.enquiries_count }}</td>
+    <td data-label="Expires" class="small">{{ p.expires_at|date:"j M Y"|default:"—" }}</td>
+    <td data-label="" class="text-nowrap">
+      <div class="dropdown">
+        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="{% url 'properties:edit' p.pk %}">Edit</a></li>
+          {% if p.status == 'draft' or p.status == 'rejected' %}<li><form method="post" action="{% url 'dashboard:listing_action' p.pk 'submit' %}">{% csrf_token %}<button class="dropdown-item">Submit for review</button></form></li>{% endif %}
+          {% if p.status == 'approved' or p.status == 'expired' %}<li><form method="post" action="{% url 'dashboard:listing_action' p.pk 'renew' %}">{% csrf_token %}<button class="dropdown-item">Renew 90 days</button></form></li>{% endif %}
+          {% if p.status == 'approved' %}<li><form method="post" action="{% url 'dashboard:listing_action' p.pk 'close' %}" data-confirm="Mark this listing as {% if p.listing_type == 'sale' %}sold{% else %}rented{% endif %}?">{% csrf_token %}<button class="dropdown-item">Mark {% if p.listing_type == 'sale' %}sold{% else %}rented{% endif %}</button></form></li>{% endif %}
+          <li><form method="post" action="{% url 'dashboard:listing_action' p.pk 'duplicate' %}">{% csrf_token %}<button class="dropdown-item">Duplicate</button></form></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><form method="post" action="{% url 'dashboard:listing_action' p.pk 'delete' %}" data-confirm="Delete this listing? It will be removed from the site.">{% csrf_token %}<button class="dropdown-item text-danger">Delete</button></form></li>
+        </ul>
+      </div>
+    </td>
+  </tr>
+  {% empty %}<tr><td colspan="7" class="text-center py-5"><p class="text-muted">No listings yet.</p><a class="btn btn-accent" href="{% url 'properties:post_form' %}">Post your first property</a></td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

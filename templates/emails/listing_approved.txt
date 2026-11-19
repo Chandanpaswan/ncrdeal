@@ -1,0 +1,7 @@
+Hi {{ user.display_name }},
+
+Good news — your listing is now live on {{ site.site_name }}:
+{{ property.title }}
+{{ site_url }}{{ property.get_absolute_url }}
+
+It stays live for 90 days. You can renew, edit or mark it sold/rented from your dashboard.

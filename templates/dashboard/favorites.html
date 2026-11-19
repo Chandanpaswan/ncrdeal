@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Favourites | {{ site.site_name }}{% endblock %}
+{% block dash_title %}Favourites{% endblock %}
+{% block dash %}
+{% if favorites %}
+<div class="row g-3 row-cols-1 row-cols-md-2 row-cols-xl-3">
+  {% for f in favorites %}{% with property=f.property %}<div class="col">
+    {% if property.status != 'approved' %}<div class="small text-danger mb-1">{{ property.get_status_display }}</div>{% endif %}
+    {% include "partials/property_card.html" with favourite_ids=None %}
+  </div>{% endwith %}{% endfor %}
+</div>
+<p class="small text-muted mt-3">Tick “Compare” on up to 4 saved properties, then open <a href="{% url 'favorites:compare' %}">Compare</a>. We'll notify you if a saved property's price drops.</p>
+{% else %}
+<div class="empty-state"><i class="bi bi-heart" aria-hidden="true"></i><p class="mt-2">No saved properties yet.</p><a class="btn btn-primary" href="{% url 'properties:search' %}">Start searching</a></div>
+{% endif %}
+{% endblock %}

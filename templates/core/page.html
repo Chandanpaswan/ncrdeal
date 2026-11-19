@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ page.meta_title|default:page.title }} | {{ site.site_name }}{% endblock %}
+{% block meta_description %}{{ page.meta_description|default:page.content|striptags|truncatechars:160 }}{% endblock %}
+{% block content %}
+<div class="container py-4" {% if page.template == 'legal' %}style="max-width:820px"{% endif %}>
+  {% breadcrumbs page.title "" %}
+  <h1>{{ page.title }}</h1>
+  <p class="small text-muted">Last updated {{ page.updated_at|date:"j F Y" }}</p>
+  <div class="prose">{{ page.content|safe }}</div>
+</div>
+{% endblock %}

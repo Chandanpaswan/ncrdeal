@@ -1,0 +1,21 @@
+{% with cover=project.cover_image %}
+<article class="property-card project-card">
+  <div class="pc-media">
+    {% if cover %}<img src="{{ cover.image.url }}" alt="{{ project.name }} by {{ project.builder.name }}" loading="lazy" width="640" height="360">
+    {% else %}<div class="w-100 h-100 d-grid" style="place-items:center"><i class="bi bi-buildings text-muted fs-1" aria-hidden="true"></i></div>{% endif %}
+    <div class="pc-badges">
+      <span class="badge-ncr badge-new">{{ project.get_status_display }}</span>
+      {% if project.is_sample %}<span class="badge-ncr badge-sample">Sample project</span>{% endif %}
+    </div>
+  </div>
+  <div class="pc-body">
+    <h3 class="pc-title"><a href="{{ project.get_absolute_url }}">{{ project.name }}</a></h3>
+    <div class="small text-muted">by {{ project.builder.name }} · {{ project.locality.name }}, {{ project.city.name }}</div>
+    <div class="price mt-2" style="font-size:18px">{{ project.price_range }}</div>
+    <div class="d-flex flex-wrap gap-1 mt-2">
+      {% if project.rera_id %}<span class="badge-ncr badge-rera">RERA</span>{% endif %}
+      {% if project.possession_date %}<span class="badge-ncr badge-owner">Possession {{ project.possession_date|date:"M Y" }}</span>{% endif %}
+    </div>
+  </div>
+</article>
+{% endwith %}

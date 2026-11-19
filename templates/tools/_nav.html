@@ -1,0 +1,4 @@
+<nav class="list-group mb-4" aria-label="Tools">
+  {% for slug, name, icon, desc in tools %}<a class="list-group-item list-group-item-action d-flex gap-2 align-items-center{% if request.path == '/tools/'|add:slug|add:'/' %} active{% endif %}" href="/tools/{{ slug }}/" {% if request.path == '/tools/'|add:slug|add:'/' %}aria-current="page"{% endif %}><i class="bi {{ icon }}" aria-hidden="true"></i>{{ name }}</a>{% endfor %}
+  <a class="list-group-item list-group-item-action d-flex gap-2 align-items-center" href="{% url 'favorites:compare' %}"><i class="bi bi-layout-three-columns" aria-hidden="true"></i>Compare properties</a>
+</nav>

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Property Calculators — EMI, Loan Eligibility, Stamp Duty | {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  {% breadcrumbs "Tools" "" %}
+  <h1>Property tools &amp; calculators</h1>
+  <div class="row g-3 row-cols-1 row-cols-md-2 mt-2">
+    {% for slug, name, icon, desc in tools %}<div class="col"><a class="tile" href="/tools/{{ slug }}/"><div class="tile-icon"><i class="bi {{ icon }}" aria-hidden="true"></i></div><h2 class="h5">{{ name }}</h2><p class="text-muted mb-0">{{ desc }}</p></a></div>{% endfor %}
+    <div class="col"><a class="tile" href="{% url 'favorites:compare' %}"><div class="tile-icon"><i class="bi bi-layout-three-columns" aria-hidden="true"></i></div><h2 class="h5">Compare properties</h2><p class="text-muted mb-0">Side-by-side comparison of up to 4 listings.</p></a></div>
+  </div>
+</div>
+{% endblock %}

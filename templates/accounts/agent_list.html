@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Property Agents in Delhi NCR | {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  {% breadcrumbs "Agents" "" %}
+  <h1>Property agents in Delhi NCR</h1>
+  <div class="row g-3 row-cols-1 row-cols-md-2 row-cols-lg-3 mt-2">
+    {% for p in profiles %}
+    <div class="col"><a class="tile" href="{{ p.get_absolute_url }}">
+      <strong>{{ p.public_name }}</strong>{% if p.is_verified %} <i class="bi bi-patch-check-fill text-success" aria-label="Verified"></i>{% endif %}
+      <div class="small text-muted">{% if p.city %}{{ p.city.name }}{% endif %}{% if p.rera_number %} · RERA {{ p.rera_number }}{% endif %}</div>
+    </a></div>
+    {% empty %}<p class="text-muted">No agents listed yet.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

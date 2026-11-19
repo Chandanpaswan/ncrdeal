@@ -1,0 +1,22 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Admin dashboard | {{ site.site_name }}{% endblock %}
+{% block dash_title %}Team overview{% endblock %}
+{% block dash %}
+{% include "dashboard/_kpis.html" %}
+{% if overdue or open_reports %}
+<div class="d-flex flex-wrap gap-2 mb-4">
+  {% if overdue %}<a href="{% url 'dashboard:leads' %}?overdue=1" class="alert alert-danger py-2 mb-0 text-decoration-none"><i class="bi bi-alarm" aria-hidden="true"></i> {{ overdue }} overdue follow-up{{ overdue|pluralize }}</a>{% endif %}
+  {% if open_reports %}<a href="{% url 'dashboard:reported' %}" class="alert alert-warning py-2 mb-0 text-decoration-none"><i class="bi bi-flag" aria-hidden="true"></i> {{ open_reports }} reported listing{{ open_reports|pluralize }}</a>{% endif %}
+</div>
+{% endif %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-8"><div class="dash-card h-100"><div class="dash-card-header">Views and leads — last 30 days</div><div class="dash-card-body" style="height:280px"><canvas data-chart="{% url 'api:dashboard_stats' %}" aria-label="Line chart of views and leads per day" role="img"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="dash-card h-100"><div class="dash-card-header">Leads by source (30 days)</div><div class="dash-card-body">
+    <ul class="list-unstyled mb-0">{% for r in leads_by_source %}<li class="d-flex justify-content-between py-1 border-bottom"><span>{{ r.source|title|cut:"_" }}</span><strong>{{ r.n }}</strong></li>{% empty %}<li class="text-muted">No leads yet.</li>{% endfor %}</ul>
+    <div class="dash-card-header px-0 mt-3">Live listings by city</div>
+    <ul class="list-unstyled mb-0">{% for r in listings_by_city %}<li class="d-flex justify-content-between py-1 border-bottom"><span>{{ r.city__name }}</span><strong>{{ r.n }}</strong></li>{% endfor %}</ul>
+  </div></div></div>
+</div>
+<div class="dash-card"><div class="dash-card-header">Recent leads <a href="{% url 'dashboard:leads' %}" class="small fw-normal">View all</a></div>{% include "dashboard/_leads_table.html" with leads=recent_leads %}</div>
+{% endblock %}
+{% block extra_js %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>{% endblock %}

@@ -1,0 +1,51 @@
+{% load property_extras %}
+<article class="listing-card property-tile fade">
+  <a class="listing-card-img" href="{{ property.get_absolute_url }}" aria-label="View {{ property.title }}">
+    {% if property.primary_image %}
+      <img src="{{ property.primary_image.image.url }}" alt="{{ property.primary_image.alt_text|default:property.title }}" loading="lazy" decoding="async" width="512" height="512">
+    {% else %}
+      <span class="img-placeholder" aria-hidden="true"><span class="material-symbols-outlined">apartment</span></span>
+    {% endif %}
+    <span class="listing-badges">
+      <span class="property-tag">{{ property.get_listing_type_display }}</span>
+      {% if property.is_sample %}<span class="property-tag sample-tag">Sample listing</span>{% endif %}
+      {% if property.is_featured %}<span class="property-tag elite">Featured</span>{% endif %}
+    </span>
+  </a>
+  <div class="listing-card-body">
+    <div class="listing-card-header">
+      <div>
+        <p class="listing-kicker">{{ property.category.name }} &middot; {{ property.get_possession_status_display }}</p>
+        <h3><a href="{{ property.get_absolute_url }}">{{ property.title }}</a></h3>
+      </div>
+      <p class="listing-card-price">{{ property.price|short_inr }}{% if property.listing_type == 'rent' %}<span>/month</span>{% endif %}</p>
+    </div>
+    <p class="listing-card-location">
+      <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+      {{ property.location.full_name }}
+    </p>
+    <dl class="listing-card-specs">
+      {% if property.bedrooms %}
+      <div>
+        <dt class="listing-spec-label">Bedrooms</dt>
+        <dd class="listing-spec-value"><span class="material-symbols-outlined" aria-hidden="true">bed</span>{{ property.bedrooms }}</dd>
+      </div>
+      {% endif %}
+      {% if property.bathrooms %}
+      <div>
+        <dt class="listing-spec-label">Bathrooms</dt>
+        <dd class="listing-spec-value"><span class="material-symbols-outlined" aria-hidden="true">bathtub</span>{{ property.bathrooms }}</dd>
+      </div>
+      {% endif %}
+      <div>
+        <dt class="listing-spec-label">Area</dt>
+        <dd class="listing-spec-value">{{ property.area_display }}</dd>
+      </div>
+    </dl>
+    <div class="listing-card-actions">
+      <a class="listing-card-btn" href="{{ property.get_absolute_url }}">View details</a>
+      <a class="listing-enquire" href="{{ property.get_absolute_url }}#enquiry">Enquire</a>
+    </div>
+    <p class="listing-date">Listed {{ property.published_at|date:"j M Y" }}{% if property.is_sample %} &middot; Demonstration content{% endif %}</p>
+  </div>
+</article>

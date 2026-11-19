@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Home Loan EMI Calculator — Monthly EMI &amp; Interest | {{ site.site_name }}{% endblock %}
+{% block meta_description %}Calculate your home loan EMI, total interest and year-wise repayment schedule. Free EMI calculator for property buyers in Delhi NCR.{% endblock %}
+{% block content %}
+<div class="container py-4">
+  {% breadcrumbs "Tools" "/tools/" "EMI calculator" "" %}
+  <div class="row g-4">
+    <div class="col-lg-3 d-none d-lg-block">{% include "tools/_nav.html" %}</div>
+    <div class="col-lg-9">
+      <h1 class="h2">Home loan EMI calculator</h1>
+      <form method="get" class="detail-card" data-emi>
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label" for="amount">Loan amount (₹)</label><input id="amount" class="form-control" type="number" name="amount" value="{{ amount }}" min="0" step="10000"><div class="form-text" data-mirror="amount"></div></div>
+          <div class="col-md-4"><label class="form-label" for="rate">Interest rate (% per year)</label><input id="rate" class="form-control" type="number" name="rate" value="{{ rate }}" min="0" max="25" step="0.05"></div>
+          <div class="col-md-4"><label class="form-label" for="years">Tenure (years)</label><input id="years" class="form-control" type="number" name="years" value="{{ years }}" min="1" max="30"></div>
+        </div>
+        <noscript><button class="btn btn-primary mt-3">Calculate</button></noscript>
+        <div class="row text-center g-3 mt-2">
+          <div class="col-md-4"><div class="bg-soft rounded p-3"><div class="small text-muted">Monthly EMI</div><div class="price" data-out="emi">{{ emi|inr }}</div></div></div>
+          <div class="col-md-4"><div class="bg-soft rounded p-3"><div class="small text-muted">Total interest</div><div class="fw-bold fs-5" data-out="interest">{{ total_interest|inr }}</div></div></div>
+          <div class="col-md-4"><div class="bg-soft rounded p-3"><div class="small text-muted">Total payment</div><div class="fw-bold fs-5" data-out="total">{{ total|inr }}</div></div></div>
+        </div>
+        <h2 class="h5 mt-4">Year-wise schedule</h2>
+        <div class="table-responsive" style="max-height:360px"><table class="table table-sm table-ncr"><thead class="sticky-top bg-white"><tr><th scope="col">Year</th><th scope="col">Principal paid</th><th scope="col">Interest paid</th><th scope="col">Balance</th></tr></thead><tbody data-schedule></tbody></table></div>
+      </form>
+      <div class="prose mt-4"><h2 class="h4">How EMI is calculated</h2><p>EMI = P × r × (1 + r)<sup>n</sup> / ((1 + r)<sup>n</sup> − 1), where P is the loan amount, r is the monthly interest rate (annual rate ÷ 12 ÷ 100) and n is the number of monthly instalments. Actual EMIs depend on your lender's processing fees, insurance and rate resets.</p></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

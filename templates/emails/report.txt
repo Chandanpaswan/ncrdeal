@@ -1,0 +1,8 @@
+A listing was reported.
+
+Listing: {{ property.title }} (#{{ property.pk }})
+Reason: {{ report.get_reason_display }}
+Details: {{ report.details|default:"-" }}
+Contact: {{ report.reporter_contact|default:"-" }}
+
+Review: {{ site_url }}/dashboard/reported/

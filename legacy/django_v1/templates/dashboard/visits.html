@@ -1,0 +1,113 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load property_extras %}
+
+{% block title %}Visit requests | NCRDeal.in dashboard{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-top">
+  <div>
+    <h1>Visit requests</h1>
+    <p>{{ page_obj.paginator.count }} request{{ page_obj.paginator.count|pluralize }}. A request is not a confirmed appointment until a team member confirms it. Confirming a slot checks that the assigned agent has no other confirmed visit in the same window.</p>
+  </div>
+  <div class="dash-actions">
+    <a class="dash-btn" href="{% url 'properties:dashboard' %}">Overview</a>
+  </div>
+</div>
+
+<form method="get" class="dash-filters" role="search" aria-label="Filter visit requests">
+  <div class="form-group">
+    <label for="visit-status">Status</label>
+    <select id="visit-status" name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if active_status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="dash-actions">
+    <button type="submit" class="dash-btn primary">Apply</button>
+    <a class="dash-btn" href="{% url 'properties:dashboard_visits' %}">Clear</a>
+  </div>
+</form>
+
+{% if page_obj.object_list %}
+<div class="dash-panel">
+  <div class="dash-table-wrap">
+    <table class="dash-table">
+      <thead>
+        <tr>
+          <th>Property</th>
+          <th>Visitor</th>
+          <th>Preferred slot</th>
+          <th>Requested</th>
+          <th>Status</th>
+          <th>Agent</th>
+          <th>Manage</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for visit in page_obj %}
+        <tr>
+          <td><a href="{{ visit.property.get_absolute_url }}">{{ visit.property.title }}</a></td>
+          <td>
+            <strong>{{ visit.name }}</strong><br>
+            <a href="tel:{{ visit.phone }}">{{ visit.phone }}</a>
+            {% if visit.email %}<br><a href="mailto:{{ visit.email }}">{{ visit.email }}</a>{% endif %}
+          </td>
+          <td>{{ visit.preferred_date|date:"d M Y" }}<br><span class="dash-note">{{ visit.get_time_window_display }}</span></td>
+          <td>{{ visit.created_at|date:"d M Y" }}<br><span class="dash-note">{{ visit.created_at|date:"H:i" }}</span></td>
+          <td><span class="dash-badge {{ visit.status }}">{{ visit.get_status_display }}</span></td>
+          <td>{% firstof visit.assigned_agent.agent_profile.display_name visit.assigned_agent.get_username "Unassigned" %}</td>
+          <td>
+            <details>
+              <summary class="dash-btn" style="list-style:none;">Update</summary>
+              <form method="post" action="{% url 'properties:dashboard_visit_update' visit.pk %}" style="margin-top:.6rem;min-width:240px;">
+                {% csrf_token %}
+                <div class="form-group">
+                  <label for="visit-action-{{ visit.pk }}">Action</label>
+                  <select id="visit-action-{{ visit.pk }}" name="action" required>
+                    <option value="confirm">Confirm visit</option>
+                    <option value="reschedule">Mark for reschedule</option>
+                    <option value="complete">Mark completed</option>
+                    <option value="cancel">Cancel request</option>
+                  </select>
+                </div>
+                {% if is_staff %}
+                <div class="form-group">
+                  <label for="visit-agent-{{ visit.pk }}">Assigned agent</label>
+                  <select id="visit-agent-{{ visit.pk }}" name="assigned_agent">
+                    <option value="">Unassigned</option>
+                    {% for agent in agents %}
+                    <option value="{{ agent.user_id }}" {% if visit.assigned_agent_id == agent.user_id %}selected{% endif %}>{{ agent.display_name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                {% endif %}
+                <div class="form-group">
+                  <label for="visit-notes-{{ visit.pk }}">Internal notes</label>
+                  <textarea id="visit-notes-{{ visit.pk }}" name="notes" rows="3">{{ visit.notes }}</textarea>
+                </div>
+                <button type="submit" class="dash-btn primary">Save visit</button>
+              </form>
+            </details>
+            {% if visit.message %}
+            <details style="margin-top:.35rem;">
+              <summary class="dash-note" style="cursor:pointer;">Visitor notes</summary>
+              <p class="dash-note" style="margin-top:.35rem;">{{ visit.message|linebreaksbr }}</p>
+            </details>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "partials/pagination.html" %}
+{% else %}
+<div class="dash-panel">
+  <p class="dash-note">No visit requests match this filter.</p>
+</div>
+{% endif %}
+{% endblock %}

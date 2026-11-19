@@ -1,0 +1,9 @@
+{% if price_table %}
+<div class="table-responsive">
+  <table class="table table-ncr align-middle">
+    <caption class="small text-muted">Based on live sale listings on {{ site.site_name }}.</caption>
+    <thead><tr><th scope="col">Configuration</th><th scope="col">Listings</th><th scope="col">Price range</th><th scope="col">Avg / sq ft</th></tr></thead>
+    <tbody>{% for r in price_table %}<tr><th scope="row">{{ r.bedrooms }} BHK</th><td>{{ r.n }}</td><td>{{ r.lo|price }} – {{ r.hi|price }}</td><td>{% if r.avg_psf %}{{ r.avg_psf|inr }}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endif %}

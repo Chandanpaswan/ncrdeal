@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load property_extras %}
+
+{% block content %}
+<section class="blog-header">
+  <div class="container">
+    {% include "partials/breadcrumbs.html" %}
+    <span class="section-tag">Research and practical advice</span>
+    <h1>Property guides for Delhi NCR</h1>
+    <p>Clear explanations of buying, renting, documentation and pricing topics. These guides are general information, not legal or investment advice.</p>
+  </div>
+</section>
+
+<section class="blog-filters" aria-label="Guide categories">
+  <a class="blog-filter-btn {% if not active_category %}active{% endif %}" href="{% url 'properties:guide_list' %}">All guides</a>
+  {% for category in categories %}
+  <a class="blog-filter-btn {% if active_category == category %}active{% endif %}" href="?category={{ category|urlencode }}">{{ category }}</a>
+  {% endfor %}
+</section>
+
+<section class="section guides-section">
+  <div class="container">
+    {% if page_obj.object_list %}
+    <div class="guide-grid">
+      {% for guide in page_obj.object_list %}
+      <article class="guide-card fade">
+        <a class="guide-card-img" href="{{ guide.get_absolute_url }}" aria-label="Read {{ guide.title }}">
+          {% if guide.image %}
+          <img src="{{ guide.image.url }}" alt="{{ guide.title }}" loading="lazy" decoding="async" width="1000" height="600">
+          {% else %}
+          <span class="img-placeholder" aria-hidden="true"><span class="material-symbols-outlined">menu_book</span></span>
+          {% endif %}
+        </a>
+        <p class="blog-category">{{ guide.category }}</p>
+        <h2><a href="{{ guide.get_absolute_url }}">{{ guide.title }}</a></h2>
+        <p class="excerpt">{{ guide.excerpt }}</p>
+        <p class="blog-date">{{ guide.published_at|date:"j M Y" }}</p>
+        <a class="read-more" href="{{ guide.get_absolute_url }}">Read guide <span aria-hidden="true">&rarr;</span></a>
+      </article>
+      {% endfor %}
+    </div>
+    {% include "partials/pagination.html" %}
+    {% else %}
+    <div class="listing-empty">
+      <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
+      <h2>No guides published yet</h2>
+      <p>Guides appear here once staff publish them.</p>
+      <a class="btn btn-primary" href="{% url 'properties:list' %}">Browse properties</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

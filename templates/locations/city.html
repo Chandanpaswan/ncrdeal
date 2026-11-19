@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load ncr %}
+{% block title %}{% if city.meta_title %}{{ city.meta_title }}{% else %}Property in {{ city.name }} — Flats, Plots &amp; Projects{% endif %} | {{ site.site_name }}{% endblock %}
+{% block meta_description %}{% if city.meta_description %}{{ city.meta_description }}{% else %}Explore property in {{ city.name }}: localities, price ranges, new projects and verified flats, houses and plots for sale and rent.{% endif %}{% endblock %}
+{% block content %}
+<section class="hero" style="padding:40px 0 48px{% if city.image %};--hero-img:url('{{ city.image.url }}'){% endif %}">
+  <div class="container">
+    <nav aria-label="Breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a class="text-white-50" href="/">Home</a></li><li class="breadcrumb-item active text-white" aria-current="page">{{ city.name }}</li></ol></nav>
+    <h1>Property in {{ city.name }}</h1>
+    <p class="lead mb-3">{{ counts.sale|num }} for sale · {{ counts.rent|num }} for rent · {{ localities|length }} localities</p>
+    <div class="d-flex gap-2 flex-wrap"><a href="{{ sale_url }}" class="btn btn-accent">Buy in {{ city.name }}</a><a href="{{ rent_url }}" class="btn btn-outline-light">Rent in {{ city.name }}</a><a href="{% url 'projects:city_list' city.slug %}" class="btn btn-outline-light">New projects</a></div>
+  </div>
+</section>
+<div class="container py-5">
+  <div class="row g-5">
+    <div class="col-lg-8">
+      {% if city.description %}<section class="prose mb-5"><h2>About {{ city.name }}</h2>{{ city.description|safe }}</section>{% endif %}
+
+      <section class="mb-5"><h2 class="h3">Price range by configuration</h2>{% include "locations/_price_table.html" %}{% if not price_table %}<p class="text-muted">Price data will appear as listings are added.</p>{% endif %}</section>
+
+      {% if sale %}<section class="mb-5"><div class="d-flex justify-content-between align-items-end mb-3"><h2 class="h3 mb-0">Property for sale in {{ city.name }}</h2><a href="{{ sale_url }}">View all</a></div>
+        <div class="row g-3 row-cols-1 row-cols-md-2">{% for property in sale %}<div class="col">{% include "partials/property_card.html" %}</div>{% endfor %}</div></section>{% endif %}
+
+      {% if rent %}<section class="mb-5"><div class="d-flex justify-content-between align-items-end mb-3"><h2 class="h3 mb-0">For rent in {{ city.name }}</h2><a href="{{ rent_url }}">View all</a></div>
+        <div class="row g-3 row-cols-1 row-cols-md-2">{% for property in rent %}<div class="col">{% include "partials/property_card.html" %}</div>{% endfor %}</div></section>{% endif %}
+
+      {% if projects %}<section class="mb-5"><div class="d-flex justify-content-between align-items-end mb-3"><h2 class="h3 mb-0">New projects in {{ city.name }}</h2><a href="{% url 'projects:city_list' city.slug %}">View all</a></div>
+        <div class="row g-3 row-cols-1 row-cols-md-2">{% for project in projects %}<div class="col">{% include "partials/project_card.html" %}</div>{% endfor %}</div></section>{% endif %}
+
+      {% include "partials/faqs.html" with faq_title="Property in "|add:city.name|add:" — FAQs" %}
+    </div>
+    <aside class="col-lg-4">
+      <div class="detail-card mb-4"><h2 class="h5">Localities in {{ city.name }}</h2>
+        <ul class="list-unstyled mb-0">{% for loc in localities %}<li class="d-flex justify-content-between py-1 border-bottom"><a href="{{ loc.get_absolute_url }}">{{ loc.name }}</a><span class="text-muted small">{{ loc.n }}</span></li>{% endfor %}</ul>
+      </div>
+      <div class="detail-card"><h2 class="h5">Popular searches</h2>
+        <ul class="list-unstyled small mb-0">{% for label, url in quick_links %}<li class="py-1"><a href="{{ url }}">{{ label }}</a></li>{% endfor %}</ul>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
