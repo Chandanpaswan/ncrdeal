@@ -1,0 +1,27 @@
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content p-2">
+    <div class="modal-header border-0">
+      <div><p class="eyebrow mb-1">Quick login</p><h2 class="modal-title h3 mb-0" id="loginModalTitle">Log in with your mobile</h2></div>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body pt-0">
+      <form id="otpPhoneForm" novalidate>
+        <label class="form-label" for="otpPhone">Mobile number</label>
+        <div class="input-group"><span class="input-group-text">+91</span><input id="otpPhone" name="phone" class="form-control" inputmode="tel" maxlength="14" autocomplete="tel" required placeholder="98XXXXXXXX"></div>
+        <div class="invalid-feedback"></div>
+        <button class="btn btn-primary w-100 mt-3" type="submit">Send OTP</button>
+        <p class="small text-muted mt-3 mb-0">We will send a 6-digit code by SMS. By continuing you agree to our <a href="/terms/">Terms</a> and <a href="/privacy-policy/">Privacy Policy</a>.</p>
+        <div class="divider">or</div>
+        <a class="btn btn-ghost w-100" href="/accounts/login/">Log in with email &amp; password</a>
+      </form>
+      <form id="otpCodeForm" class="d-none" novalidate>
+        <p class="otp-sent small text-muted"></p>
+        <label class="form-label" for="otpCode">6-digit code</label>
+        <input id="otpCode" name="code" class="form-control otp-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+        <div class="invalid-feedback"></div>
+        <button class="btn btn-primary w-100 mt-3" type="submit">Verify &amp; continue</button>
+        <button class="btn btn-link w-100 mt-1" type="button" id="otpBack">Change number</button>
+      </form>
+    </div>
+  </div></div>
+</div>

@@ -1,0 +1,193 @@
+{% extends "base.html" %}{% load static ncr %}
+{% block extra_css %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">{% endblock %}
+{% block content %}
+<section class="hero hero-sm">
+  <div class="container position-relative">
+    <p class="eyebrow mb-2">{% if instance %}Edit listing #{{ instance.pk }}{% else %}Free for owners, agents &amp; builders{% endif %}</p>
+    <h1 class="mb-2">{% if instance %}Update your property{% else %}Post your property <em class="text-gold">for free</em>{% endif %}</h1>
+    <p class="lead mb-0">Four quick steps. Our team reviews every listing, usually within a few hours.</p>
+  </div>
+</section>
+
+<div class="container py-4 py-lg-5">
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-8">
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      {% if form.errors %}<div class="alert alert-danger">Please fix the highlighted fields.</div>{% endif %}
+      {% if instance.status == 'rejected' %}<div class="alert alert-warning"><strong>Changes requested:</strong> {{ instance.rejection_reason }}</div>{% endif %}
+      {% if instance.status == 'approved' and not user.is_team %}<div class="alert alert-info small">Saving changes to a live listing sends it back for a quick review.</div>{% endif %}
+
+      <div class="stepper" aria-hidden="true">
+        <div class="st"><div class="bar"></div>1. Basic details</div>
+        <div class="st"><div class="bar"></div>2. Location</div>
+        <div class="st"><div class="bar"></div>3. Features &amp; price</div>
+        <div class="st"><div class="bar"></div>4. Photos &amp; submit</div>
+      </div>
+      <p class="small text-muted" id="stepLabel" aria-live="polite"></p>
+
+      <form id="postForm" method="post" enctype="multipart/form-data" novalidate class="ncr-card p-3 p-md-4"
+            data-start="{{ error_step }}" data-types='{{ type_meta|to_json }}' data-max-photos="20">
+        {% csrf_token %}
+        <!-- STEP 1 -->
+        <fieldset class="step">
+          <legend class="h2 mb-3">Basic details</legend>
+          <div class="mb-4" data-group="listing_type">
+            <span class="form-label d-block">{{ form.listing_type.label }}</span>
+            <div class="radio-pills">{% for r in form.listing_type %}<label>{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div>
+            {% if form.listing_type.errors %}<div class="invalid-feedback">{{ form.listing_type.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="mb-4" data-group="property_type">
+            <span class="form-label d-block">Property type</span>
+            <div class="choice-grid">
+              {% for t in form.fields.property_type.queryset %}
+              <label><input type="radio" name="property_type" value="{{ t.pk }}"{% if form.property_type.value|stringformat:"s" == t.pk|stringformat:"s" %} checked{% endif %}><span class="box"><i class="bi {{ t.icon }}"></i>{{ t.name }}</span></label>
+              {% endfor %}
+            </div>
+            {% if form.property_type.errors %}<div class="invalid-feedback">{{ form.property_type.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="mb-2" data-group="posted_by_type">
+            <span class="form-label d-block">{{ form.posted_by_type.label }}</span>
+            <div class="radio-pills">{% for r in form.posted_by_type %}<label>{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div>
+          </div>
+        </fieldset>
+
+        <!-- STEP 2 -->
+        <fieldset class="step">
+          <legend class="h2 mb-3">Location</legend>
+          <div class="row">
+            <div class="col-md-6">{% include "partials/field.html" with field=form.city %}</div>
+            <div class="col-md-6">
+              <div class="mb-3"><label class="form-label" for="id_locality">Locality / sector <span class="text-danger">*</span></label>
+                <select name="locality" id="id_locality" class="form-select{% if form.locality.errors %} is-invalid{% endif %}">
+                  <option value="">Select locality</option>
+                  {% for l in form.fields.locality.queryset %}<option value="{{ l.pk }}"{% if form.locality.value|stringformat:"s" == l.pk|stringformat:"s" %} selected{% endif %}>{{ l.name }}</option>{% endfor %}
+                </select>
+                {% if form.locality.errors %}<div class="invalid-feedback">{{ form.locality.errors.0 }}</div>{% endif %}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3"><label class="form-label" for="id_project">Project / society</label>
+                <select name="project" id="id_project" class="form-select">
+                  <option value="">Not in list / independent</option>
+                  {% for pr in form.fields.project.queryset %}<option value="{{ pr.pk }}"{% if form.project.value|stringformat:"s" == pr.pk|stringformat:"s" %} selected{% endif %}>{{ pr.name }}</option>{% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.society_name %}</div>
+            <div class="col-md-8">{% include "partials/field.html" with field=form.address %}</div>
+            <div class="col-md-4">{% include "partials/field.html" with field=form.pincode %}</div>
+            <div class="col-12">{% include "partials/field.html" with field=form.landmark %}</div>
+          </div>
+          <label class="form-label">Pin the exact location <span class="text-muted fw-normal">(optional, tap the map)</span></label>
+          <div id="pick-map" role="application" aria-label="Map to pick property location"></div>
+          {{ form.latitude }}{{ form.longitude }}
+        </fieldset>
+
+        <!-- STEP 3 -->
+        <fieldset class="step">
+          <legend class="h2 mb-3">Features &amp; price</legend>
+          <div class="row">
+            <div class="col-4" data-show-if-bed>{% include "partials/field.html" with field=form.bedrooms %}</div>
+            <div class="col-4" data-show-if-bed>{% include "partials/field.html" with field=form.bathrooms %}</div>
+            <div class="col-4" data-show-if-bed>{% include "partials/field.html" with field=form.balconies %}</div>
+            <div class="col-6 col-md-3">{% include "partials/field.html" with field=form.super_area %}</div>
+            <div class="col-6 col-md-3">{% include "partials/field.html" with field=form.carpet_area %}</div>
+            <div class="col-6 col-md-3" data-show-if-plot>{% include "partials/field.html" with field=form.plot_area %}</div>
+            <div class="col-6 col-md-3">{% include "partials/field.html" with field=form.area_unit %}</div>
+            <div class="col-6 col-md-3">{% include "partials/field.html" with field=form.floor_number %}</div>
+            <div class="col-6 col-md-3">{% include "partials/field.html" with field=form.total_floors %}</div>
+            <div class="col-6 col-md-3">{% include "partials/field.html" with field=form.facing %}</div>
+            <div class="col-6 col-md-3">{% include "partials/field.html" with field=form.furnishing %}</div>
+            <div class="col-6 col-md-4">{% include "partials/field.html" with field=form.possession_status %}</div>
+            <div class="col-6 col-md-4" data-show-if-uc>{% include "partials/field.html" with field=form.possession_date %}</div>
+            <div class="col-6 col-md-4">{% include "partials/field.html" with field=form.age_of_property %}</div>
+            <div class="col-6 col-md-4" data-show-if-sale>{% include "partials/field.html" with field=form.ownership %}</div>
+            <div class="col-6 col-md-4">{% include "partials/field.html" with field=form.parking %}</div>
+          </div>
+          <div class="mb-3">
+            <span class="form-label d-block">Amenities</span>
+            <div class="row row-cols-2 row-cols-md-3 g-1" style="max-height:260px;overflow:auto">
+              {% for a in form.amenities %}<div class="col"><div class="form-check small">{{ a.tag }}<label class="form-check-label" for="{{ a.id_for_label }}">{{ a.choice_label }}</label></div></div>{% endfor %}
+            </div>
+          </div>
+          <hr>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3"><label class="form-label" for="id_price" id="priceLabel">Expected price (₹)</label>
+                {{ form.price }}<div class="form-text" id="priceWords" aria-live="polite"></div>
+                {% if form.price.errors %}<div class="invalid-feedback">{{ form.price.errors.0 }}</div>{% endif %}
+              </div>
+            </div>
+            <div class="col-md-6 d-flex align-items-center">{% include "partials/field.html" with field=form.price_negotiable %}</div>
+            <div class="col-md-6" data-show-if-rent>{% include "partials/field.html" with field=form.maintenance_charges %}</div>
+            <div class="col-md-6" data-show-if-rent>{% include "partials/field.html" with field=form.security_deposit %}</div>
+          </div>
+          {% include "partials/field.html" with field=form.title %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-end"><label class="form-label" for="id_description">Description</label><button type="button" class="btn btn-link btn-sm p-0" id="suggestDesc"><i class="bi bi-magic"></i> Suggest a description</button></div>
+            {{ form.description }}
+          </div>
+        </fieldset>
+
+        <!-- STEP 4 -->
+        <fieldset class="step">
+          <legend class="h2 mb-3">Photos &amp; submit</legend>
+          <p class="text-muted small">Add up to 20 photos (JPG, PNG or WebP, max 10 MB each). The first photo is the cover. We compress photos and remove location data from them.</p>
+          {% if instance and instance.images.all %}
+          <div class="mb-2 small fw-semibold">Current photos <span class="text-muted fw-normal">(choose the cover, or mark photos to delete)</span></div>
+          <div class="thumbs" id="existingThumbs">
+            {% for img in instance.images.all %}
+            <div class="t{% if img.is_cover %} cover{% endif %}">
+              <img src="{{ img.image.url }}" alt="Photo {{ forloop.counter }}">
+              <label class="mk"><input type="radio" name="cover_image" value="{{ img.pk }}"{% if img.is_cover %} checked{% endif %}> Cover</label>
+              <input type="checkbox" name="delete_images" value="{{ img.pk }}" class="d-none">
+              <button type="button" class="rm" data-del aria-label="Delete photo {{ forloop.counter }}"><i class="bi bi-trash"></i></button>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+          <div class="dropzone mt-3" id="dropzone" tabindex="0" role="button" aria-label="Add photos">
+            <i class="bi bi-cloud-arrow-up fs-1 text-mod"></i>
+            <p class="mb-1 fw-semibold">Drag photos here or tap to choose</p>
+            <p class="small text-muted mb-0"><span id="photoCount">0 / 20</span> photos</p>
+          </div>
+          <input type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp" class="d-none" id="id_photos">
+          {% if form.photos.errors %}<div class="invalid-feedback">{{ form.photos.errors|join:" " }}</div>{% endif %}
+          <div class="thumbs" id="newThumbs"></div>
+          <div class="row mt-4">
+            <div class="col-md-6">{% include "partials/field.html" with field=form.video_url %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.virtual_tour_url %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.rera_id %}</div>
+          </div>
+          {% include "partials/field.html" with field=form.consent %}
+        </fieldset>
+
+        <div class="d-flex justify-content-between align-items-center gap-2 pt-3 border-top mt-3">
+          <button type="button" class="btn btn-ghost" id="prevBtn"><i class="bi bi-arrow-left"></i> Back</button>
+          <div class="d-flex gap-2">
+            {% if not instance or instance.status == 'draft' or instance.status == 'rejected' %}<button type="submit" name="action" value="draft" class="btn btn-ghost" formnovalidate>Save draft</button>{% endif %}
+            <button type="button" class="btn btn-primary" id="nextBtn">Continue <i class="bi bi-arrow-right"></i></button>
+            <button type="submit" name="action" value="submit" class="btn btn-gold d-none" id="submitBtn">{% if instance %}Save &amp; submit{% else %}Submit for approval{% endif %}</button>
+          </div>
+        </div>
+      </form>
+    </div>
+    <aside class="col-lg-4 d-none d-lg-block">
+      <div class="ncr-card p-4 position-sticky" style="top:96px">
+        <h2 class="h4 serif">Tips for a faster approval</h2>
+        <ul class="small ps-3 mb-0">
+          <li class="mb-2">Use real photos taken in daylight. The first photo should show the living room or exterior.</li>
+          <li class="mb-2">Choose the exact locality and society so buyers searching that area can find you.</li>
+          <li class="mb-2">Give carpet area if you know it; buyers compare on carpet area.</li>
+          <li class="mb-2">Add the RERA ID for under-construction projects.</li>
+          <li>Leads arrive in your dashboard and by email. Reply quickly to win the deal.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{% static 'js/post.js' %}"></script>
+{% endblock %}

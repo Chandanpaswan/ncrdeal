@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero hero-sm"><div class="container position-relative">
+  <nav aria-label="Breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/">Home</a></li><li class="breadcrumb-item active" aria-current="page">Agents</li></ol></nav>
+  <h1 class="mt-2">Real estate agents in Delhi NCR</h1>
+  <p class="lead mb-0">Local brokers and channel partners. Look for the Verified badge: our team has checked their RERA registration and KYC.</p>
+</div></section>
+<div class="container py-5">
+  <form class="d-flex gap-2 mb-4" style="max-width:360px"><label class="visually-hidden" for="ag-city">City</label><select id="ag-city" name="city" class="form-select" data-auto-submit><option value="">All cities</option>{% for c in nav_cities %}<option value="{{ c.slug }}"{% if request.GET.city == c.slug %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></form>
+  <div class="row g-3">
+    {% for pr in profiles %}
+    <div class="col-md-6 col-lg-4"><div class="ncr-card p-4 h-100 position-relative">
+      <div class="d-flex gap-3 align-items-center mb-2"><div class="lister-card"><div class="logo" style="width:52px;height:52px;border-radius:12px;background:var(--ncr-deep);color:var(--ncr-gold);display:flex;align-items:center;justify-content:center;font-weight:800">{{ pr.public_name|slice:":2"|upper }}</div></div>
+        <div><h2 class="h5 mb-0"><a href="{{ pr.get_absolute_url }}" class="stretched-link text-deep">{{ pr.public_name }}</a></h2><span class="small text-muted">{{ pr.city.name|default:"Delhi NCR" }}</span></div></div>
+      {% if pr.is_verified %}<span class="badge b-verified"><i class="bi bi-patch-check-fill"></i> Verified</span>{% endif %}
+      {% if pr.rera_number %}<span class="badge b-rera">RERA</span>{% endif %}
+      <p class="small text-muted mt-2 mb-0">{{ pr.bio|truncatechars:120 }}</p>
+    </div></div>
+    {% empty %}<p class="text-muted">No agents listed yet.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

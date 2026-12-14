@@ -1,0 +1,37 @@
+{% load ncr %}
+{% if params.bhk or params.min_price or params.max_price or params.furnishing or params.posted_by or params.amenities or params.possession or params.verified or params.q %}
+<div class="applied-chips mb-3" aria-label="Applied filters">
+  {% if params.q %}<a href="#" data-clear="q">“{{ params.q }}” <i class="bi bi-x"></i></a>{% endif %}
+  {% for b in params.bhk %}<a href="#" data-clear="bhk={{ b }}">{{ b }} BHK <i class="bi bi-x"></i></a>{% endfor %}
+  {% if params.min_price %}<a href="#" data-clear="min_price">Min {{ params.min_price|inr }} <i class="bi bi-x"></i></a>{% endif %}
+  {% if params.max_price %}<a href="#" data-clear="max_price">Max {{ params.max_price|inr }} <i class="bi bi-x"></i></a>{% endif %}
+  {% for f in params.furnishing %}<a href="#" data-clear="furnishing={{ f }}">{{ f|capfirst }} <i class="bi bi-x"></i></a>{% endfor %}
+  {% for f in params.posted_by %}<a href="#" data-clear="posted_by={{ f }}">{{ f|capfirst }} <i class="bi bi-x"></i></a>{% endfor %}
+  {% for f in params.amenities %}<a href="#" data-clear="amenities={{ f }}">{{ f|cut:"-"|capfirst }} <i class="bi bi-x"></i></a>{% endfor %}
+  {% if params.possession %}<a href="#" data-clear="possession">{% if params.possession == 'ready' %}Ready to move{% else %}Under construction{% endif %} <i class="bi bi-x"></i></a>{% endif %}
+  {% if params.verified %}<a href="#" data-clear="verified">Verified <i class="bi bi-x"></i></a>{% endif %}
+</div>
+{% endif %}
+
+{% if properties %}
+  {% if view == 'map' %}
+    <div id="map-results" class="mb-3" role="region" aria-label="Map of results"></div>
+    <div class="d-none">{% for p in properties %}<span data-map-item data-lat="{{ p.latitude|default:p.locality.latitude|stringformat:'s' }}" data-lng="{{ p.longitude|default:p.locality.longitude|stringformat:'s' }}" data-price="{{ p.price_display }}" data-title="{{ p.title }}" data-url="{{ p.get_absolute_url }}" data-img="{{ p.cover_url }}"></span>{% endfor %}</div>
+    <div class="row g-3">{% for prop in properties %}<div class="col-sm-6 col-xl-4">{% include "partials/property_card.html" with hide_actions=True %}</div>{% endfor %}</div>
+  {% elif view == 'grid' %}
+    <div class="row g-3">{% for prop in properties %}<div class="col-sm-6 col-xl-4">{% include "partials/property_card.html" %}</div>{% endfor %}</div>
+  {% else %}
+    <div class="view-list d-grid gap-3">{% for prop in properties %}{% include "partials/property_card.html" %}{% endfor %}</div>
+  {% endif %}
+  {% include "partials/pagination.html" %}
+{% else %}
+  <div class="empty-state">
+    <div class="ic mb-2"><i class="bi bi-house-exclamation"></i></div>
+    <h2 class="h4">No {{ heading|lower }} match these filters</h2>
+    <p class="text-muted">Try one of these instead:</p>
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+      {% for label, url in empty_suggestions %}<a href="{{ url }}" class="btn btn-outline-primary btn-sm" data-ajax-link>{{ label }}</a>{% endfor %}
+      <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('saveSearch').click()"><i class="bi bi-bell"></i> Alert me when one is listed</button>
+    </div>
+  </div>
+{% endif %}

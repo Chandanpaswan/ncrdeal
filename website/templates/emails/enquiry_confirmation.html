@@ -1,0 +1,7 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<h1 style="font-size:20px;margin:0 0 12px">Thanks, {{ enquiry.name }}</h1>
+<p>We've passed your enquiry{% if enquiry.property_id or enquiry.project_id %} about <a href="{{ site_url }}{{ enquiry.subject_url }}" style="color:#2A6151">{{ enquiry.subject }}</a>{% endif %} to the right person. Expect a call on +91 {{ enquiry.phone }} soon.</p>
+<p>Meanwhile, you can keep browsing <a href="{{ site_url }}/search/" style="color:#2A6151">verified listings across Delhi NCR</a> or work out your monthly payment with our <a href="{{ site_url }}/tools/emi-calculator/" style="color:#2A6151">EMI calculator</a>.</p>
+<p style="font-size:13px;color:#5E6B67">Never pay a token amount before visiting the property and checking the documents.</p>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "tools/_base.html" %}
+{% block tool %}
+<form id="areaForm" class="ncr-card p-4 mb-4" onsubmit="return false">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-6"><label class="form-label" for="value">Value</label><input type="number" class="form-control form-control-lg" id="value" name="value" value="1000" min="0" step="any"></div>
+    <div class="col-md-6"><label class="form-label" for="unit">Unit</label><select class="form-select form-select-lg" id="unit" name="unit"><option value="sqft">Square feet</option><option value="sqyd">Square yards (gaj)</option><option value="sqm">Square metres</option><option value="acre">Acres</option><option value="hectare">Hectares</option><option value="bigha">Bigha (UP, approx.)</option><option value="marla">Marla</option><option value="kanal">Kanal</option></select></div>
+  </div>
+</form>
+<div class="row g-3" aria-live="polite">
+  <div class="col-6 col-md-3"><div class="kpi"><div class="lbl">Sq ft</div><div class="val fs-4" data-unit="sqft"></div></div></div>
+  <div class="col-6 col-md-3"><div class="kpi"><div class="lbl">Sq yd</div><div class="val fs-4" data-unit="sqyd"></div></div></div>
+  <div class="col-6 col-md-3"><div class="kpi"><div class="lbl">Sq m</div><div class="val fs-4" data-unit="sqm"></div></div></div>
+  <div class="col-6 col-md-3"><div class="kpi"><div class="lbl">Acre</div><div class="val fs-4" data-unit="acre"></div></div></div>
+  <div class="col-6 col-md-3"><div class="kpi"><div class="lbl">Hectare</div><div class="val fs-4" data-unit="hectare"></div></div></div>
+  <div class="col-6 col-md-3"><div class="kpi"><div class="lbl">Bigha</div><div class="val fs-4" data-unit="bigha"></div></div></div>
+  <div class="col-6 col-md-3"><div class="kpi"><div class="lbl">Marla</div><div class="val fs-4" data-unit="marla"></div></div></div>
+  <div class="col-6 col-md-3"><div class="kpi"><div class="lbl">Kanal</div><div class="val fs-4" data-unit="kanal"></div></div></div>
+</div>
+<p class="small text-muted mt-3">Bigha varies by state and district; the value here is a common UP approximation (27,000 sq ft).</p>
+{% endblock %}

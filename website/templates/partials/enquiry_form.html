@@ -1,0 +1,30 @@
+{% comment %}AJAX enquiry form. Vars: form_id, property, project, source, default_type, submit_label, show_types{% endcomment %}
+<div data-enquiry-wrap>
+<form id="{{ form_id|default:'enquiryForm' }}" data-enquiry novalidate{% if wa_text %} data-watext="{{ wa_text }}"{% endif %}>
+  {% csrf_token %}
+  {% if property %}<input type="hidden" name="property" value="{{ property.pk }}">{% endif %}
+  {% if project %}<input type="hidden" name="project" value="{{ project.pk }}">{% endif %}
+  <input type="hidden" name="source" value="{{ source|default:'property_page' }}">
+  <input type="hidden" name="enquiry_type" value="{{ default_type|default:'contact_lister' }}">
+  <div class="d-none" aria-hidden="true"><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></div>
+  {% if show_types %}
+  <div class="btn-group w-100 mb-3" role="group" aria-label="Enquiry type">
+    <button type="button" class="btn btn-sm btn-outline-primary active" data-enquiry-type="callback" data-target="{{ form_id|default:'enquiryForm' }}">Callback</button>
+    <button type="button" class="btn btn-sm btn-outline-primary" data-enquiry-type="site_visit" data-target="{{ form_id|default:'enquiryForm' }}" data-message="I would like to schedule a site visit.">Site visit</button>
+    <button type="button" class="btn btn-sm btn-outline-primary" data-enquiry-type="contact_lister" data-target="{{ form_id|default:'enquiryForm' }}">Question</button>
+  </div>
+  {% endif %}
+  <div class="mb-2"><label class="form-label small" for="{{ form_id|default:'enquiryForm' }}-name">Name</label><input class="form-control" id="{{ form_id|default:'enquiryForm' }}-name" name="name" autocomplete="name" value="{{ enquiry_form.initial.name|default:'' }}" required></div>
+  <div class="mb-2"><label class="form-label small" for="{{ form_id|default:'enquiryForm' }}-phone">Mobile number</label>
+    <div class="input-group"><span class="input-group-text">+91</span><input class="form-control" id="{{ form_id|default:'enquiryForm' }}-phone" name="phone" inputmode="tel" autocomplete="tel" maxlength="14" value="{{ enquiry_form.initial.phone|default:'' }}" required></div></div>
+  {% if not compact %}
+  <div class="mb-2"><label class="form-label small" for="{{ form_id|default:'enquiryForm' }}-email">Email <span class="text-muted fw-normal">(optional)</span></label><input class="form-control" id="{{ form_id|default:'enquiryForm' }}-email" type="email" name="email" autocomplete="email" value="{{ enquiry_form.initial.email|default:'' }}"></div>
+  <div class="mb-2"><label class="form-label small" for="{{ form_id|default:'enquiryForm' }}-msg">Message</label><textarea class="form-control" id="{{ form_id|default:'enquiryForm' }}-msg" name="message" rows="2" placeholder="{{ message_placeholder|default:'I am interested. Please share more details.' }}"></textarea></div>
+  {% endif %}
+  <div class="form-check small my-2">
+    <input class="form-check-input" type="checkbox" name="consent" id="{{ form_id|default:'enquiryForm' }}-consent" required>
+    <label class="form-check-label text-muted" for="{{ form_id|default:'enquiryForm' }}-consent">I agree to be contacted by NCR Deal and the lister about this enquiry, per the <a href="/privacy-policy/">Privacy Policy</a>.</label>
+  </div>
+  <button type="submit" class="btn btn-primary w-100">{{ submit_label|default:"Send enquiry" }}</button>
+</form>
+</div>

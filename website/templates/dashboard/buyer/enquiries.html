@@ -1,0 +1,16 @@
+{% extends "dashboard/_base.html" %}{% load ncr %}
+{% block dash_title %}My enquiries{% endblock %}
+{% block dash %}
+<h1 class="mb-4">My enquiries</h1>
+{% if page_obj %}
+<div class="panel p-0"><div class="table-responsive"><table class="table table-ncr table-cards">
+  <thead><tr><th>Date</th><th>About</th><th>Type</th><th>Status</th></tr></thead><tbody>
+  {% for e in page_obj %}<tr>
+    <td data-label="Date">{{ e.created_at|date:"j M Y" }}</td>
+    <td data-label="About">{% if e.subject_url %}<a href="{{ e.subject_url }}">{{ e.subject|truncatechars:60 }}</a>{% else %}{{ e.subject }}{% endif %}</td>
+    <td data-label="Type">{{ e.get_enquiry_type_display }}</td>
+    <td data-label="Status">{% if e.lead %}<span class="badge text-bg-light">{{ e.lead.get_status_display }}</span>{% else %}–{% endif %}</td>
+  </tr>{% endfor %}</tbody></table></div></div>
+{% include "partials/pagination.html" %}
+{% else %}<div class="empty-state"><i class="bi bi-chat-dots fs-1 text-success"></i><p class="mt-2">You haven't contacted anyone yet.</p></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "dashboard/_base.html" %}
+{% block dash_title %}Public profile{% endblock %}
+{% block dash %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1>Public profile</h1>{% if profile.slug %}<a href="{{ profile.get_absolute_url }}" class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener">View public page <i class="bi bi-box-arrow-up-right"></i></a>{% endif %}
+</div>
+<form method="post" enctype="multipart/form-data" class="panel" novalidate>{% csrf_token %}
+  <div class="row g-3">
+    <div class="col-md-6">{% include "partials/field.html" with field=form.company_name %}</div>
+    <div class="col-md-6">{% include "partials/field.html" with field=form.rera_number %}</div>
+    <div class="col-12">{% include "partials/field.html" with field=form.bio %}</div>
+    <div class="col-md-6">{% include "partials/field.html" with field=form.logo %}{% if profile.logo %}<img src="{{ profile.logo.url }}" alt="Current logo" style="height:56px" class="rounded border">{% endif %}</div>
+    <div class="col-md-6">{% include "partials/field.html" with field=form.address %}</div>
+    <div class="col-md-4">{% include "partials/field.html" with field=form.city %}</div>
+    <div class="col-md-4">{% include "partials/field.html" with field=form.whatsapp %}</div>
+    <div class="col-md-4">{% include "partials/field.html" with field=form.website %}</div>
+    <div class="col-12">{% include "partials/field.html" with field=form.localities_served %}<div class="form-text">Hold Ctrl (Cmd on Mac) to pick several.</div></div>
+  </div>
+  <button class="btn btn-primary">Save profile</button>
+</form>
+{% endblock %}

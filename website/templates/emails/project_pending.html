@@ -1,0 +1,5 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<h1 style="font-size:20px;margin:0 0 12px">Project submitted for approval</h1>
+<p><strong>{{ project.name }}</strong> by {{ project.builder.name }} in {{ project.city.name }} was submitted from the builder dashboard. Review it in the content admin and tick "approved" to publish it.</p>
+{% endblock %}

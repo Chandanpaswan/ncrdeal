@@ -1,0 +1,24 @@
+{% extends "dashboard/_base.html" %}{% load ncr %}
+{% block dash_title %}Leads{% endblock %}
+{% block dash %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1>Leads</h1>
+  <div class="d-flex gap-2">
+    <form method="get" data-auto-submit><label class="visually-hidden" for="lstatus">Filter by status</label><select id="lstatus" name="status" class="form-select form-select-sm"><option value="">All statuses</option>{% for v, l in statuses %}<option value="{{ v }}"{% if request.GET.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></form>
+    <a href="{% url_replace export='csv' %}" class="btn btn-sm btn-outline-primary text-nowrap"><i class="bi bi-download me-1"></i>CSV</a>
+  </div>
+</div>
+{% if page_obj %}
+<div class="panel p-0"><div class="table-responsive"><table class="table table-ncr table-cards">
+<thead><tr><th>Received</th><th>Name</th><th>Contact</th><th>Property</th><th>Message</th><th>Status</th></tr></thead><tbody>
+{% for lead in page_obj %}{% with e=lead.enquiry %}<tr>
+  <td data-label="Received" class="small text-nowrap">{{ e.created_at|date:"j M, H:i" }}</td>
+  <td data-label="Name" class="fw-semibold">{{ e.name }}</td>
+  <td data-label="Contact" class="text-nowrap"><a href="tel:+91{{ e.phone }}">+91 {{ e.phone }}</a> <a href="https://wa.me/91{{ e.phone }}" target="_blank" rel="noopener" class="ms-1" aria-label="WhatsApp {{ e.name }}"><i class="bi bi-whatsapp text-success"></i></a>{% if e.email %}<div class="small"><a href="mailto:{{ e.email }}">{{ e.email }}</a></div>{% endif %}</td>
+  <td data-label="Property">{% if e.property %}<a href="{{ e.property.get_absolute_url }}">{{ e.property.title|truncatechars:40 }}</a>{% endif %}</td>
+  <td data-label="Message" class="small">{{ e.message|truncatechars:80|default:"–" }}</td>
+  <td data-label="Status">{% include "dashboard/lister/_lead_row_form.html" %}</td>
+</tr>{% endwith %}{% endfor %}</tbody></table></div></div>
+{% include "partials/pagination.html" %}
+{% else %}<div class="empty-state"><i class="bi bi-inbox fs-1 text-success"></i><p class="mt-2">No leads yet. Good photos and a fair price bring more enquiries.</p></div>{% endif %}
+{% endblock %}

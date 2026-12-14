@@ -1,0 +1,7 @@
+{% extends "dashboard/_base.html" %}
+{% block dash_title %}Recently viewed{% endblock %}
+{% block dash %}
+<h1 class="mb-4">Recently viewed</h1>
+{% if properties %}<div class="row g-3">{% for p in properties %}<div class="col-md-6 col-xxl-4">{% include "partials/property_card.html" with prop=p %}</div>{% endfor %}</div>
+{% else %}<div class="empty-state"><i class="bi bi-clock-history fs-1 text-success"></i><p class="mt-2">Properties you open will show up here.</p></div>{% endif %}
+{% endblock %}

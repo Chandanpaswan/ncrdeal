@@ -1,0 +1,75 @@
+{% load static %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <img src="{% static 'img/logo/logo-reverse.svg' %}" alt="NCR Deal" height="48" class="mb-3">
+        <p class="pe-lg-5">Verified property listings, new projects and locality guides across Delhi, Noida, Greater Noida, Gurugram, Ghaziabad and Faridabad.</p>
+        <div class="social mt-3">
+          {% if site.facebook %}<a href="{{ site.facebook }}" aria-label="Facebook" rel="noopener" target="_blank"><i class="bi bi-facebook"></i></a>{% endif %}
+          {% if site.instagram %}<a href="{{ site.instagram }}" aria-label="Instagram" rel="noopener" target="_blank"><i class="bi bi-instagram"></i></a>{% endif %}
+          {% if site.linkedin %}<a href="{{ site.linkedin }}" aria-label="LinkedIn" rel="noopener" target="_blank"><i class="bi bi-linkedin"></i></a>{% endif %}
+          {% if site.youtube %}<a href="{{ site.youtube }}" aria-label="YouTube" rel="noopener" target="_blank"><i class="bi bi-youtube"></i></a>{% endif %}
+          {% if site.x_twitter %}<a href="{{ site.x_twitter }}" aria-label="X" rel="noopener" target="_blank"><i class="bi bi-twitter-x"></i></a>{% endif %}
+          <a href="https://wa.me/{{ site.whatsapp }}" aria-label="WhatsApp" rel="noopener" target="_blank" data-track="whatsapp_click"><i class="bi bi-whatsapp"></i></a>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <h6>Company</h6>
+        <ul>
+          <li><a href="{% url 'cms:about' %}">About us</a></li>
+          <li><a href="{% url 'cms:contact' %}">Contact</a></li>
+          <li><a href="{% url 'cms:careers' %}">Careers</a></li>
+          <li><a href="{% url 'cms:faqs' %}">FAQs</a></li>
+          <li><a href="{% url 'blog:list' %}">Blog</a></li>
+          <li><a href="{% url 'cms:sitemap' %}">Sitemap</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <h6>Explore</h6>
+        <ul>
+          <li><a href="/search/?listing_type=sale">Buy property</a></li>
+          <li><a href="/search/?listing_type=rent">Rent property</a></li>
+          <li><a href="{% url 'projects:list' %}">New projects</a></li>
+          <li><a href="{% url 'projects:builders' %}">Builders</a></li>
+          <li><a href="{% url 'properties:agents' %}">Agents</a></li>
+          <li><a href="{% url 'tools:index' %}">Calculators</a></li>
+        </ul>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <h6>Contact</h6>
+        <ul>
+          <li><i class="bi bi-telephone me-2 text-gold"></i><a href="tel:{{ site.phone_digits }}" data-track="call_click">{{ site.phone }}</a></li>
+          <li><i class="bi bi-whatsapp me-2 text-gold"></i><a href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener" data-track="whatsapp_click">Chat on WhatsApp</a></li>
+          <li><i class="bi bi-envelope me-2 text-gold"></i><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+          <li><i class="bi bi-geo-alt me-2 text-gold"></i>{{ site.address }}</li>
+          {% if site.rera_number %}<li><i class="bi bi-patch-check me-2 text-gold"></i>RERA: {{ site.rera_number }}</li>{% endif %}
+        </ul>
+        <a href="{% url 'properties:post' %}" class="btn btn-gold mt-3">Post your property – free</a>
+      </div>
+    </div>
+
+    <div class="seo-links">
+      <div class="row g-4">
+        {% for c in nav_cities|slice:":6" %}
+        <div class="col-6 col-md-4 col-lg-2">
+          <h6>{{ c.name }}</h6>
+          <ul>
+            <li><a href="/flats-for-sale-in-{{ c.slug }}/">Flats for sale in {{ c.name }}</a></li>
+            <li><a href="/flats-for-rent-in-{{ c.slug }}/">Flats for rent in {{ c.name }}</a></li>
+            <li><a href="/plots-for-sale-in-{{ c.slug }}/">Plots in {{ c.name }}</a></li>
+            <li><a href="/new-projects-in-{{ c.slug }}/">New projects in {{ c.name }}</a></li>
+            <li><a href="{{ c.get_absolute_url }}">{{ c.name }} city guide</a></li>
+          </ul>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+      <span>© {% now "Y" %} NCR Deal. All rights reserved. Illustrations are artistic impressions.</span>
+      <span><a href="{% url 'cms:privacy' %}">Privacy</a> · <a href="{% url 'cms:terms' %}">Terms</a> · <a href="{% url 'cms:disclaimer' %}">Disclaimer</a></span>
+    </div>
+  </div>
+</footer>

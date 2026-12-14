@@ -1,0 +1,108 @@
+{% extends "base.html" %}{% load static ncr %}
+{% block extra_css %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">{% endblock %}
+{% block schema %}{% if faq_schema %}{% json_ld faq_schema %}{% endif %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"Place","name":"{{ locality.name|escapejs }}, {{ city.name|escapejs }}","address":{"@type":"PostalAddress","addressLocality":"{{ city.name|escapejs }}","postalCode":"{{ locality.pincode }}","addressCountry":"IN"}{% if locality.latitude %},"geo":{"@type":"GeoCoordinates","latitude":{{ locality.latitude }},"longitude":{{ locality.longitude }}}{% endif %}}</script>{% endblock %}
+{% block content %}
+<section class="hero hero-sm">
+  <div class="art" aria-hidden="true"></div>
+  <div class="container position-relative">
+    {% include "partials/breadcrumbs.html" %}
+    <p class="eyebrow mt-3 mb-1">{{ locality.get_locality_type_display }} · {{ city.name }}{% if locality.pincode %} · {{ locality.pincode }}{% endif %}</p>
+    <h1 class="mb-2">{{ locality.name }}, {{ city.name }}</h1>
+    <p class="lead mb-3">Property prices, connectivity, pros and cons, and verified listings in {{ locality.name }}.</p>
+    <div class="hero-stats">
+      <div><div class="num">{% if avg_psf %}₹{{ avg_psf|floatformat:0|indian }}{% else %}–{% endif %}</div><div class="lbl">Avg. price / sq ft</div></div>
+      <div><div class="num">{{ stats.sale }}</div><div class="lbl">For sale</div></div>
+      <div><div class="num">{{ stats.rent }}</div><div class="lbl">For rent</div></div>
+      <div><div class="num">{{ projects|length }}</div><div class="lbl">Projects</div></div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <a href="{{ sale_url }}" class="btn btn-gold">Buy in {{ locality.name }}</a>
+      <a href="{{ rent_url }}" class="btn btn-cream">Rent in {{ locality.name }}</a>
+    </div>
+  </div>
+</section>
+
+<div class="container py-5">
+  <div class="row g-4 g-xl-5">
+    <div class="col-lg-8">
+      <section class="detail-section pt-0">
+        <h2>Overview</h2>
+        <div class="prose">{{ locality.description|safe }}</div>
+      </section>
+      <section class="detail-section">
+        <div class="row g-4">
+          <div class="col-md-6"><h2 class="h3 serif">Connectivity</h2><ul class="list-unstyled landmark-list">{% for l in locality.connectivity|lines %}<li><i class="bi bi-signpost-2"></i>{{ l }}</li>{% endfor %}</ul></div>
+          <div class="col-md-6"><h2 class="h3 serif">Nearby</h2><ul class="list-unstyled landmark-list">{% for l in landmarks %}<li><i class="bi {{ l.icon }}"></i><span>{{ l.name }}<br><small class="text-muted">{{ l.get_landmark_type_display }}</small></span>{% if l.distance_km %}<span class="km">{{ l.distance_km }} km</span>{% endif %}</li>{% empty %}<li class="text-muted">Landmarks coming soon.</li>{% endfor %}</ul></div>
+        </div>
+      </section>
+      <section class="detail-section">
+        <div class="row g-4">
+          <div class="col-md-6"><div class="ncr-card p-4 h-100"><h2 class="h4"><i class="bi bi-hand-thumbs-up text-success"></i> Pros</h2><ul class="mb-0 ps-3">{% for l in locality.pros|lines %}<li>{{ l }}</li>{% endfor %}</ul></div></div>
+          <div class="col-md-6"><div class="ncr-card p-4 h-100"><h2 class="h4"><i class="bi bi-hand-thumbs-down text-danger"></i> Cons</h2><ul class="mb-0 ps-3">{% for l in locality.cons|lines %}<li>{{ l }}</li>{% endfor %}</ul></div></div>
+        </div>
+      </section>
+      {% if price_rows %}
+      <section class="detail-section">
+        <h2>Price range by BHK</h2>
+        <div class="table-responsive ncr-card"><table class="table price-table mb-0">
+          <thead><tr><th scope="col">Configuration</th><th scope="col">Listings</th><th scope="col">Price range</th><th scope="col">Avg. per sq ft</th></tr></thead>
+          <tbody>{% for r in price_rows %}<tr><td class="fw-semibold">{{ r.bedrooms }} BHK</td><td>{{ r.n }}</td><td>{{ r.lo|inr }} – {{ r.hi|inr }}</td><td>{% if r.psf %}₹{{ r.psf|floatformat:0|indian }}{% else %}–{% endif %}</td></tr>{% endfor %}</tbody>
+        </table></div>
+        <p class="small text-muted mt-2">Based on current asking prices of live listings on NCR Deal.</p>
+      </section>
+      {% endif %}
+      {% if sale %}
+      <section class="detail-section">
+        <div class="section-head mb-3"><h2 class="mb-0">Property for sale in {{ locality.name }}</h2><a href="{{ sale_url }}" class="btn btn-outline-primary btn-sm">View all {{ stats.sale }}</a></div>
+        <div class="row g-3">{% for prop in sale|slice:":4" %}<div class="col-md-6">{% include "partials/property_card.html" %}</div>{% endfor %}</div>
+      </section>
+      {% endif %}
+      {% if rent %}
+      <section class="detail-section">
+        <div class="section-head mb-3"><h2 class="mb-0">For rent in {{ locality.name }}</h2><a href="{{ rent_url }}" class="btn btn-outline-primary btn-sm">View all</a></div>
+        <div class="row g-3">{% for prop in rent %}<div class="col-md-6">{% include "partials/property_card.html" %}</div>{% endfor %}</div>
+      </section>
+      {% endif %}
+      {% if projects %}
+      <section class="detail-section">
+        <h2>Projects in {{ locality.name }}</h2>
+        <div class="row g-3">{% for project in projects %}<div class="col-md-6">{% include "partials/project_card.html" %}</div>{% endfor %}</div>
+      </section>
+      {% endif %}
+      {% if faqs %}
+      <section class="detail-section">
+        <h2>FAQs about {{ locality.name }}</h2>
+        <div class="accordion" id="locFaq">{% for f in faqs %}
+          <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button{% if not forloop.first %} collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#lf{{ f.pk }}" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="lf{{ f.pk }}">{{ f.question }}</button></h3>
+          <div id="lf{{ f.pk }}" class="accordion-collapse collapse{% if forloop.first %} show{% endif %}" data-bs-parent="#locFaq"><div class="accordion-body">{{ f.answer }}</div></div></div>
+        {% endfor %}</div>
+      </section>
+      {% endif %}
+    </div>
+    <aside class="col-lg-4">
+      <div class="lister-card">
+        {% if locality.latitude %}<div id="map" class="mb-3" style="height:280px" data-lat="{{ locality.latitude|stringformat:'s' }}" data-lng="{{ locality.longitude|stringformat:'s' }}" role="region" aria-label="Map of {{ locality.name }}"></div>{% endif %}
+        <div class="ncr-card p-4 mb-3">
+          <h2 class="h4 serif">Popular searches</h2>
+          <ul class="list-unstyled mb-0 small">{% for label, url in quick_links %}<li class="py-1"><a href="{{ url }}">{{ label }}</a></li>{% endfor %}</ul>
+        </div>
+        <div class="ncr-card p-4">
+          <h2 class="h4 serif">Need help in {{ locality.name }}?</h2>
+          <p class="small text-muted">Our local advisers can shortlist options for you.</p>
+          {% include "partials/enquiry_form.html" with source="contact_page" default_type="general" compact=True submit_label="Get a callback" form_id="locForm" %}
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  {% if posts %}<section class="mt-5"><h2>Guides about {{ locality.name }}</h2><div class="row g-4">{% for post in posts %}<div class="col-md-4">{% include "blog/_card.html" %}</div>{% endfor %}</div></section>{% endif %}
+  <section class="mt-5">
+    <h2 class="h3">Nearby localities in {{ city.name }}</h2>
+    <div class="link-cloud">{% for l in nearby %}<a href="{{ l.get_absolute_url }}">{{ l.name }}</a>{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>(function(){const el=document.getElementById('map');if(!el||!window.L)return;const ll=[parseFloat(el.dataset.lat),parseFloat(el.dataset.lng)];const m=L.map(el,{scrollWheelZoom:false}).setView(ll,14);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors'}).addTo(m);L.circle(ll,{radius:900,color:'#0A3B35',fillColor:'#D8C2A4',fillOpacity:.25}).addTo(m);})();</script>
+{% endblock %}

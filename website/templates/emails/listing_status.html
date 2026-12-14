@@ -1,0 +1,13 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+{% if approved %}
+<h1 style="font-size:20px;margin:0 0 12px">Your listing is live</h1>
+<p><a href="{{ site_url }}{{ property.get_absolute_url }}" style="color:#2A6151">{{ property.title }}</a> is now visible to buyers on NCR Deal{% if property.expires_at %} until {{ property.expires_at|date:"j M Y" }}{% endif %}.</p>
+<p>Share the link on WhatsApp to get your first enquiries faster.</p>
+{% else %}
+<h1 style="font-size:20px;margin:0 0 12px">Changes needed on your listing</h1>
+<p>Our team reviewed <strong>{{ property.title }}</strong> and needs a few changes before it can go live:</p>
+<p style="background:#FAF7F0;border-left:4px solid #D8C2A4;padding:10px 14px">{{ property.rejection_reason }}</p>
+<p><a href="{{ site_url }}/dashboard/listings/{{ property.pk }}/edit/" style="background:#0A3B35;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;display:inline-block">Edit listing</a></p>
+{% endif %}
+{% endblock %}

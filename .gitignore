@@ -1,39 +1,9 @@
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+
 # Python
 __pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-.Python
-
-# Environments
-.env
-.env.*
-!.env.example
-.venv/
-venv/
-env/
-
-# Django runtime data
-db.sqlite3
-db.sqlite3-journal
-media/
-staticfiles/
-*.log
-
-# Testing and tooling
-.coverage
-.coverage.*
-htmlcov/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Editors and operating systems
-.idea/
-.vscode/
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Internal project documents (kept private)
-NCR_Deal_Project_Documents/
+*.pyc

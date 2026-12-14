@@ -1,0 +1,19 @@
+{% extends "tools/_base.html" %}{% load ncr %}
+{% block tool %}
+<div class="row g-4">
+  <div class="col-md-7"><form id="stampForm" class="ncr-card p-4" onsubmit="return false" data-rates='{{ rates|to_json }}'>
+    <div class="mb-3"><label class="form-label" for="state">State</label><select class="form-select" id="state" name="state">{% for code, r in rates.items %}<option value="{{ code }}"{% if code == 'UP' %} selected{% endif %}>{{ r.name }}{% if code == 'UP' %} (Noida, Greater Noida, Ghaziabad){% elif code == 'HR' %} (Gurugram, Faridabad){% endif %}</option>{% endfor %}</select></div>
+    <div class="mb-3"><label class="form-label" for="value">Property value or circle rate value, whichever is higher (₹)</label><input type="number" class="form-control" id="value" name="value" value="8000000" min="0" step="10000"></div>
+    <fieldset class="mb-2"><legend class="form-label fs-6">Buyer</legend>
+      <div class="radio-pills"><label><input type="radio" name="buyer" value="male" checked><span>Man</span></label><label><input type="radio" name="buyer" value="female"><span>Woman</span></label><label><input type="radio" name="buyer" value="joint"><span>Joint (man + woman)</span></label></div>
+    </fieldset>
+  </form></div>
+  <div class="col-md-5"><div class="ncr-card p-4 h-100">
+    <p class="eyebrow mb-1">Total payable</p><div class="price display-6 fw-bold mb-3" id="sdTotal" aria-live="polite"></div>
+    <div class="d-flex justify-content-between small"><span>Stamp duty</span><strong id="sdOut"></strong></div>
+    <div class="d-flex justify-content-between small"><span>Registration fee</span><strong id="regOut"></strong></div>
+    <p class="small text-muted mt-3 mb-1" id="sdRate"></p><p class="small text-muted mb-0" id="sdNote"></p>
+  </div></div>
+</div>
+<div class="alert alert-warning small mt-4"><i class="bi bi-info-circle"></i> Rates are indicative and maintained by the NCR Deal team. Stamp duty rules and concessions change; confirm with the sub-registrar office or a lawyer before you pay.</div>
+{% endblock %}

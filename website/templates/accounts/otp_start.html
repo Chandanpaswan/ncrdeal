@@ -1,0 +1,11 @@
+{% extends "accounts/_auth_base.html" %}
+{% block title %}Log in with OTP | NCR Deal{% endblock %}
+{% block box %}
+<h1 class="h2 mb-3">Log in with mobile OTP</h1>
+<form method="post" novalidate>{% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.GET.next }}">
+  {% include "partials/field.html" with field=form.phone %}
+  <button class="btn btn-primary w-100">Send OTP</button>
+</form>
+<p class="small text-muted mt-3 mb-0">Prefer a password? <a href="{% url 'accounts:login' %}">Log in with email</a></p>
+{% endblock %}

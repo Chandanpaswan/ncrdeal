@@ -1,0 +1,145 @@
+{% load static %}
+<header class="site-header">
+  <nav class="navbar navbar-expand-xl" aria-label="Main">
+    <div class="container gap-2 flex-nowrap">
+      <a class="navbar-brand brand me-2" href="/" aria-label="NCR Deal home">
+        <img src="{% static 'img/logo/logo.svg' %}" alt="NCR Deal – Delhi NCR Real Estate" width="200" height="46">
+      </a>
+      <div class="dropdown city-picker d-none d-md-block">
+        <button class="btn btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="bi bi-geo-alt"></i> {{ selected_city.name|default:"All Delhi NCR" }}
+        </button>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item" href="{% url 'core:set_city' 'all' %}?next={{ request.path|urlencode }}">All Delhi NCR</a></li>
+          <li><hr class="dropdown-divider"></li>
+          {% for c in nav_cities %}<li><a class="dropdown-item{% if selected_city.pk == c.pk %} active{% endif %}" href="{% url 'core:set_city' c.slug %}?next={{ request.path|urlencode }}">{{ c.name }}</a></li>{% endfor %}
+        </ul>
+      </div>
+
+      <ul class="navbar-nav main-nav mx-auto d-none d-xl-flex">
+        <li class="nav-item dropdown position-static">
+          <a class="nav-link dropdown-toggle" href="/search/?listing_type=sale" data-bs-toggle="dropdown" aria-expanded="false">Buy</a>
+          <div class="dropdown-menu mega">
+            <div class="row g-4">
+              <div class="col-4"><h6>Property type</h6>
+                {% for t in residential_types|slice:":7" %}<a href="/search/?listing_type=sale&type={{ t.plural_slug }}{% if selected_city %}&city={{ selected_city.slug }}{% endif %}">{{ t.plural_name }}</a>{% endfor %}
+              </div>
+              <div class="col-4"><h6>Popular cities</h6>
+                {% for c in nav_cities %}<a href="{% url 'properties:seo_listing' 'property-for-sale-in-'|add:c.slug %}">Property for sale in {{ c.name }}</a>{% endfor %}
+              </div>
+              <div class="col-4"><h6>Budget</h6>
+                <a href="/search/?listing_type=sale&max_price=5000000">Under ₹50 Lakh</a>
+                <a href="/search/?listing_type=sale&min_price=5000000&max_price=10000000">₹50 Lakh – ₹1 Cr</a>
+                <a href="/search/?listing_type=sale&min_price=10000000&max_price=20000000">₹1 Cr – ₹2 Cr</a>
+                <a href="/search/?listing_type=sale&min_price=20000000">Above ₹2 Cr</a>
+                <h6 class="mt-3">Status</h6>
+                <a href="/search/?listing_type=sale&possession=ready">Ready to move</a>
+                <a href="/search/?listing_type=sale&possession=under_construction">Under construction</a>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="nav-item dropdown position-static">
+          <a class="nav-link dropdown-toggle" href="/search/?listing_type=rent" data-bs-toggle="dropdown" aria-expanded="false">Rent</a>
+          <div class="dropdown-menu mega">
+            <div class="row g-4">
+              <div class="col-6"><h6>Rent by city</h6>
+                {% for c in nav_cities %}<a href="{% url 'properties:seo_listing' 'property-for-rent-in-'|add:c.slug %}">Property for rent in {{ c.name }}</a>{% endfor %}
+              </div>
+              <div class="col-6"><h6>Type</h6>
+                <a href="/search/?listing_type=rent&type=flats">Flats for rent</a>
+                <a href="/search/?listing_type=rent&type=builder-floors">Builder floors for rent</a>
+                <a href="/search/?listing_type=rent&type=villas">Houses &amp; villas for rent</a>
+                <a href="/search/?listing_type=pg">PG &amp; co-living</a>
+                <a href="/search/?listing_type=rent&furnishing=fully">Fully furnished</a>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="nav-item"><a class="nav-link{% if '/projects' in request.path or 'new-projects' in request.path %} active{% endif %}" href="{% url 'projects:list' %}">New Projects</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="/search/?category=commercial" data-bs-toggle="dropdown" aria-expanded="false">Commercial</a>
+          <ul class="dropdown-menu">
+            {% for t in commercial_types %}<li><a class="dropdown-item" href="/search/?category=commercial&type={{ t.plural_slug }}">{{ t.plural_name }}</a></li>{% endfor %}
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/search/?category=commercial&listing_type=rent">Commercial for lease</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="/search/?listing_type=sale&type=plots">Plots</a></li>
+        <li class="nav-item"><a class="nav-link{% if '/localities' in request.path %} active{% endif %}" href="{% url 'locations:index' %}">Localities</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="{% url 'tools:index' %}" data-bs-toggle="dropdown" aria-expanded="false">More</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'tools:index' %}"><i class="bi bi-calculator me-2"></i>Property tools</a></li>
+            <li><a class="dropdown-item" href="{% url 'blog:list' %}"><i class="bi bi-journal-text me-2"></i>Blog &amp; guides</a></li>
+            <li><a class="dropdown-item" href="{% url 'projects:builders' %}"><i class="bi bi-buildings me-2"></i>Builders</a></li>
+            <li><a class="dropdown-item" href="{% url 'properties:agents' %}"><i class="bi bi-person-badge me-2"></i>Agents</a></li>
+            <li><a class="dropdown-item" href="{% url 'properties:compare' %}"><i class="bi bi-layout-three-columns me-2"></i>Compare</a></li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-2 ms-auto ms-xl-0">
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard:notifications' %}" class="btn btn-icon btn-ghost position-relative d-none d-sm-inline-flex" aria-label="Notifications{% if unread_count %}, {{ unread_count }} unread{% endif %}">
+            <i class="bi bi-bell"></i>{% if unread_count %}<span class="notif-dot">{{ unread_count }}</span>{% endif %}
+          </a>
+          <div class="dropdown">
+            <button class="btn p-0 border-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu"><span class="avatar">{{ user.initials }}</span></button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li class="px-3 py-2 small"><strong class="d-block">{{ user.display_name }}</strong><span class="text-muted">{{ user.get_role_display }}</span></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'dashboard:home' %}"><i class="bi bi-grid me-2"></i>Dashboard</a></li>
+              {% if user.can_post_property %}<li><a class="dropdown-item" href="{% url 'dashboard:listings' %}"><i class="bi bi-house me-2"></i>My listings</a></li>{% endif %}
+              <li><a class="dropdown-item" href="{% url 'dashboard:favorites' %}"><i class="bi bi-heart me-2"></i>Favourites</a></li>
+              {% if user.is_superuser %}<li><a class="dropdown-item" href="/{{ ADMIN_URL }}"><i class="bi bi-gear me-2"></i>Back office</a></li>{% endif %}
+              <li><a class="dropdown-item" href="{% url 'dashboard:settings' %}"><i class="bi bi-person me-2"></i>Settings</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="dropdown-item"><i class="bi bi-box-arrow-right me-2"></i>Log out</button></form></li>
+            </ul>
+          </div>
+        {% else %}
+          <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" class="btn btn-ghost d-none d-sm-inline-flex">Log in</a>
+        {% endif %}
+        <a href="{% url 'properties:post' %}" class="btn btn-gold">Post Property <span class="badge bg-white text-deep d-none d-xl-inline">FREE</span></a>
+        <button class="btn btn-icon btn-ghost d-xl-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-controls="mobileNav" aria-label="Open menu"><i class="bi bi-list fs-5"></i></button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="offcanvas offcanvas-end" tabindex="-1" id="mobileNav" aria-labelledby="mobileNavLabel">
+  <div class="offcanvas-header border-bottom">
+    <img src="{% static 'img/logo/logo-notag.svg' %}" alt="NCR Deal" height="34" id="mobileNavLabel">
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body offcanvas-nav">
+    <form action="{% url 'properties:search' %}" class="mb-3" role="search">
+      <div class="input-group"><input class="form-control" name="q" placeholder="Locality, project or city" aria-label="Search"><button class="btn btn-primary" aria-label="Search"><i class="bi bi-search"></i></button></div>
+    </form>
+    <nav class="nav flex-column">
+      <a class="nav-link" href="/search/?listing_type=sale">Buy</a>
+      <a class="nav-link" href="/search/?listing_type=rent">Rent</a>
+      <a class="nav-link" href="/search/?listing_type=pg">PG &amp; Co-living</a>
+      <a class="nav-link" href="{% url 'projects:list' %}">New Projects</a>
+      <a class="nav-link" href="/search/?category=commercial">Commercial</a>
+      <a class="nav-link" href="/search/?listing_type=sale&type=plots">Plots</a>
+      <a class="nav-link" href="{% url 'locations:index' %}">Localities</a>
+      <a class="nav-link" href="{% url 'tools:index' %}">Tools</a>
+      <a class="nav-link" href="{% url 'blog:list' %}">Blog</a>
+      <a class="nav-link" href="{% url 'cms:contact' %}">Contact</a>
+    </nav>
+    <div class="mt-3">
+      <label class="form-label small text-muted" for="mCity">City</label>
+      <select id="mCity" class="form-select" onchange="if(this.value)location='/city/'+this.value+'/?next='+encodeURIComponent(location.pathname)">
+        <option value="all">All Delhi NCR</option>
+        {% for c in nav_cities %}<option value="{{ c.slug }}"{% if selected_city.pk == c.pk %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="d-grid gap-2 mt-4">
+      {% if user.is_authenticated %}<a class="btn btn-primary" href="{% url 'dashboard:home' %}">My dashboard</a>
+      {% else %}<a class="btn btn-primary" href="{% url 'accounts:login' %}">Log in / Register</a>{% endif %}
+      <a class="btn btn-gold" href="{% url 'properties:post' %}">Post Property – Free</a>
+    </div>
+  </div>
+</div>

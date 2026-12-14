@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load ncr %}
+{% block schema %}{% json_ld faq_schema %}{% endblock %}
+{% block content %}
+<section class="hero hero-sm"><div class="container position-relative" style="max-width:900px">
+  {% include "partials/breadcrumbs.html" %}
+  <h1 class="mt-2">Frequently asked questions</h1>
+</div></section>
+<div class="container py-5" style="max-width:900px">
+  {% for group, items in groups.items %}
+  <h2 class="mt-4">{{ group }}</h2>
+  <div class="accordion" id="g{{ forloop.counter }}">{% for f in items %}
+    <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q{{ f.pk }}" aria-expanded="false" aria-controls="q{{ f.pk }}">{{ f.question }}</button></h3>
+    <div id="q{{ f.pk }}" class="accordion-collapse collapse" data-bs-parent="#g{{ forloop.parentloop.counter }}"><div class="accordion-body">{{ f.answer }}</div></div></div>
+  {% endfor %}</div>
+  {% endfor %}
+  <div class="ncr-card p-4 mt-5 text-center"><h2 class="h4">Still have a question?</h2><a href="{% url 'cms:contact' %}" class="btn btn-primary">Contact us</a></div>
+</div>
+{% endblock %}

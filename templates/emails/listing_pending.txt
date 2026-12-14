@@ -1,6 +1,0 @@
-{% if new %}A new listing{% else %}An edited listing{% endif %} is waiting for approval.
-
-{{ property.title }} — {{ property.price_label }}
-Lister: {{ property.lister }} ({{ property.lister.email }})
-
-Review: {{ site_url }}/dashboard/approvals/

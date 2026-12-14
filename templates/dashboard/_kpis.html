@@ -1,5 +1,0 @@
-<div class="row g-3 mb-4">
-  {% for label, value, icon, url in kpis %}
-  <div class="col-6 col-xl-3"><a class="kpi" href="{% url url %}"><div class="kpi-icon"><i class="bi {{ icon }}" aria-hidden="true"></i></div><div><div class="kpi-num">{{ value }}</div><div class="kpi-label">{{ label }}</div></div></a></div>
-  {% endfor %}
-</div>

@@ -1,0 +1,231 @@
+{% extends "base.html" %}{% load static ncr %}
+{% block body_class %}has-sticky-contact{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">{% endblock %}
+{% block schema %}{% json_ld schema %}{% endblock %}
+{% block content %}
+{% with p=property %}
+<div class="container pt-3">
+  {% include "partials/breadcrumbs.html" %}
+  {% if owner_or_team and p.status != 'approved' %}
+  <div class="alert alert-{% if p.status == 'rejected' %}danger{% else %}warning{% endif %} mt-3 mb-0">
+    <strong>Status: {{ p.get_status_display }}.</strong> {% if p.status == 'rejected' %}Reason: {{ p.rejection_reason }}{% elif p.status == 'pending' %}This preview is visible only to you and the NCR Deal team until approval.{% endif %}
+    <a href="{% url 'dashboard:listing_edit' p.pk %}" class="alert-link ms-2">Edit listing</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="container py-3">
+  <div class="gallery">
+    {% if images %}
+      {% for img in images|slice:":3" %}
+      <a href="{{ img.image.url }}" class="{% if forloop.first %}g-main{% endif %}" data-lightbox="{{ forloop.counter0 }}" aria-label="Open photo {{ forloop.counter }} of {{ images|length }}">
+        <img src="{{ img.image.url }}" alt="{{ img.caption|default:p.title }}{% if not forloop.first %} – photo {{ forloop.counter }}{% endif %}" {% if not forloop.first %}loading="lazy"{% else %}fetchpriority="high"{% endif %}>
+      </a>
+      {% endfor %}
+    {% else %}
+      <a href="{{ p.art_url }}" class="g-main" data-lightbox="0"><img src="{{ p.art_url }}" alt="Representative image for {{ p.title }}" fetchpriority="high"></a>
+      <a href="#" data-lightbox="0" class="d-none d-md-block"><img src="{% static 'img/photos/skyline-light-2.jpg' %}" alt="" loading="lazy"></a>
+      <a href="#" data-lightbox="0" class="d-none d-md-block"><img src="{% static 'img/photos/skyline-dark-1.jpg' %}" alt="" loading="lazy"></a>
+    {% endif %}
+    <button class="btn btn-cream btn-sm g-more" data-lightbox="0"><i class="bi bi-images"></i> {% if images %}{{ images|length }} photos{% else %}Representative image{% endif %}</button>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div class="row g-4 g-xl-5">
+    <div class="col-lg-8">
+      <div class="detail-head pb-3 border-bottom">
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          {% if p.is_closed %}<span class="badge bg-navy">{{ p.get_status_display }}</span>{% endif %}
+          {% if p.is_verified %}<span class="badge b-verified"><i class="bi bi-patch-check-fill"></i> Verified</span>{% endif %}
+          {% if p.rera_id %}<span class="badge b-rera">RERA {{ p.rera_id }}</span>{% endif %}
+          <span class="badge b-{{ p.posted_by_type }}">{{ p.get_posted_by_type_display }}</span>
+          <span class="badge {% if p.possession_status == 'ready' %}b-ready{% else %}b-uc{% endif %}">{{ p.get_possession_status_display }}</span>
+          {% if p.is_featured %}<span class="badge b-featured">Featured</span>{% endif %}
+        </div>
+        <h1 class="mb-1" style="font-size:clamp(1.7rem,3vw,2.4rem)">{{ p.title }}</h1>
+        <p class="text-muted mb-3"><i class="bi bi-geo-alt"></i> {% if p.project_label %}{% if p.project %}<a href="{{ p.project.get_absolute_url }}">{{ p.project.name }}</a>{% else %}{{ p.project_label }}{% endif %}, {% endif %}<a href="{{ p.locality.get_absolute_url }}">{{ p.locality.name }}</a>, <a href="{{ p.city.get_absolute_url }}">{{ p.city.name }}</a></p>
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+          <div>
+            <div class="price">{{ p.price_display }}{% if p.price_negotiable %} <span class="badge b-new align-middle">Negotiable</span>{% endif %}</div>
+            <div class="psf">{% if p.price_per_sqft %}{{ p.price_per_sqft_display }}{% endif %}{% if p.emi_display %}{% if p.price_per_sqft %} · {% endif %}EMI from {{ p.emi_display }}/month{% endif %}</div>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-ghost{% if is_favorite %} saved{% endif %} fav-inline" data-fav="{{ p.pk }}" aria-pressed="{% if is_favorite %}true{% else %}false{% endif %}"><i class="bi bi-heart"></i> Save</button>
+            <div class="dropdown">
+              <button class="btn btn-ghost dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-share"></i> Share</button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" target="_blank" rel="noopener" href="https://wa.me/?text={{ wa_text|urlencode }}"><i class="bi bi-whatsapp me-2"></i>WhatsApp</a></li>
+                <li><a class="dropdown-item" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ SITE_URL|urlencode }}{{ p.get_absolute_url|urlencode }}"><i class="bi bi-facebook me-2"></i>Facebook</a></li>
+                <li><a class="dropdown-item" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url={{ SITE_URL|urlencode }}{{ p.get_absolute_url|urlencode }}&text={{ p.title|urlencode }}"><i class="bi bi-twitter-x me-2"></i>X</a></li>
+                <li><a class="dropdown-item" href="#" data-share="copy" data-url="{{ SITE_URL }}{{ p.get_absolute_url }}"><i class="bi bi-link-45deg me-2"></i>Copy link</a></li>
+              </ul>
+            </div>
+            <label class="btn btn-ghost mb-0"><input type="checkbox" class="form-check-input me-1 mt-0" data-compare="{{ p.pk }}"{% if p.pk in compare_ids %} checked{% endif %}> Compare</label>
+          </div>
+        </div>
+      </div>
+
+      <section class="detail-section">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <h2 class="mb-0">Key facts</h2>
+          {% if p.area_sqft and p.area_unit == 'sqft' %}
+          <div class="btn-group btn-group-sm" role="group" aria-label="Area unit">
+            <button type="button" class="btn btn-ghost active" data-area-toggle="sqft">sq ft</button>
+            <button type="button" class="btn btn-ghost" data-area-toggle="sqm">sq m</button>
+            <button type="button" class="btn btn-ghost" data-area-toggle="sqyd">sq yd</button>
+          </div>
+          {% endif %}
+        </div>
+        <div class="key-facts">
+          {% for icon, label, value in p.key_facts %}
+          <div><i class="bi {{ icon }}"></i><span><small>{{ label }}</small><strong{% if label == 'Super area' and p.area_unit == 'sqft' %} data-area-sqft="{{ p.super_area }}"{% elif label == 'Carpet area' and p.area_unit == 'sqft' %} data-area-sqft="{{ p.carpet_area }}"{% endif %}>{{ value }}</strong></span></div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="detail-section">
+        <h2>About this property</h2>
+        <div class="prose">{{ p.description|linebreaks }}</div>
+        {% if p.video_url or p.virtual_tour_url %}
+        <div class="d-flex gap-2 mt-3">
+          {% if p.video_url %}<a href="{{ p.video_url }}" target="_blank" rel="noopener" class="btn btn-ghost"><i class="bi bi-play-circle"></i> Watch video</a>{% endif %}
+          {% if p.virtual_tour_url %}<a href="{{ p.virtual_tour_url }}" target="_blank" rel="noopener" class="btn btn-ghost"><i class="bi bi-badge-vr"></i> 360° tour</a>{% endif %}
+        </div>
+        {% endif %}
+      </section>
+
+      {% if amenities %}
+      <section class="detail-section">
+        <h2>Amenities</h2>
+        <div class="amenity-grid">{% for a in amenities %}<div class="amenity"><i class="bi {{ a.icon }}"></i>{{ a.name }}</div>{% endfor %}</div>
+      </section>
+      {% endif %}
+
+      <section class="detail-section">
+        <h2>Location &amp; nearby</h2>
+        <div class="row g-4">
+          <div class="col-md-7">{% if map_lat %}<div id="map" data-lat="{{ map_lat|stringformat:'s' }}" data-lng="{{ map_lng|stringformat:'s' }}" role="region" aria-label="Map showing {{ p.location_label }}"></div>{% endif %}</div>
+          <div class="col-md-5">
+            {% if landmarks %}
+            <ul class="list-unstyled landmark-list mb-3">{% for l in landmarks %}<li><i class="bi {{ l.icon }}"></i><span>{{ l.name }}<br><small class="text-muted">{{ l.get_landmark_type_display }}</small></span>{% if l.distance_km %}<span class="km">{{ l.distance_km }} km</span>{% endif %}</li>{% endfor %}</ul>
+            {% endif %}
+            <a href="{{ p.locality.get_absolute_url }}" class="btn btn-outline-primary btn-sm">{{ p.locality.name }} locality guide <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+      </section>
+
+      {% if p.listing_type == 'sale' %}
+      <section class="detail-section">
+        <h2>EMI calculator</h2>
+        <div class="emi-box" id="emiInline" data-price="{{ p.price|stringformat:'d' }}">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-3"><label class="form-label small" for="emiDown">Down payment (%)</label><input id="emiDown" type="number" min="0" max="90" value="20" class="form-control"></div>
+            <div class="col-md-3"><label class="form-label small" for="emiRate">Interest rate (%)</label><input id="emiRate" type="number" step="0.05" min="0" value="8.5" class="form-control"></div>
+            <div class="col-md-3"><label class="form-label small" for="emiYears">Tenure (years)</label><input id="emiYears" type="number" min="1" max="30" value="20" class="form-control"></div>
+            <div class="col-md-3"><div class="small text-muted">Loan <span id="emiInlineLoan"></span></div><div class="price" id="emiInlineOut" aria-live="polite"></div><div class="small text-muted">per month</div></div>
+          </div>
+          <a href="{% url 'tools:tool' 'emi-calculator' %}" class="small d-inline-block mt-2">Full EMI calculator with schedule →</a>
+        </div>
+      </section>
+      {% endif %}
+
+      <section class="detail-section d-flex flex-wrap justify-content-between gap-2 small text-muted">
+        <span><i class="bi bi-eye"></i> {{ p.views_count }} views · Posted {{ p.published_at|default:p.created_at|ago }} · ID {{ p.pk }}</span>
+        <button class="btn btn-link btn-sm p-0 text-muted" data-bs-toggle="modal" data-bs-target="#reportModal"><i class="bi bi-flag"></i> Report this listing</button>
+      </section>
+    </div>
+
+    <aside class="col-lg-4" id="contact">
+      <div class="lister-card ncr-card p-4">
+        <div class="head mb-3">
+          <div class="logo">{% if lister_profile.company_name %}{{ lister_profile.company_name|slice:":2"|upper }}{% else %}{{ p.lister.initials }}{% endif %}</div>
+          <div>
+            <strong class="d-block">{% if lister_profile.public_name %}{{ lister_profile.public_name }}{% else %}{{ p.lister.display_name }}{% endif %}</strong>
+            <span class="small text-muted">{{ p.get_posted_by_type_display }}{% if lister_profile.is_verified %} · <span class="text-success"><i class="bi bi-patch-check-fill"></i> Verified</span>{% endif %}</span>
+            {% if lister_profile.rera_number %}<div class="small text-muted">RERA {{ lister_profile.rera_number }}</div>{% endif %}
+            {% if lister_profile.get_absolute_url %}<a href="{{ lister_profile.get_absolute_url }}" class="small">View profile</a>{% endif %}
+          </div>
+        </div>
+        {% if p.is_closed %}
+          <div class="alert alert-info small">This property is marked {{ p.get_status_display|lower }}. Ask us for similar options.</div>
+        {% endif %}
+        <div class="d-grid gap-2 mb-3">
+          <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#revealModal" data-track="call_click"><i class="bi bi-telephone"></i> View phone number</button>
+          <a class="btn btn-whatsapp" href="https://wa.me/{{ site.whatsapp }}?text={{ wa_text|urlencode }}" target="_blank" rel="noopener" data-track="whatsapp_click"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+        </div>
+        <div class="divider">or send an enquiry</div>
+        {% include "partials/enquiry_form.html" with property=p show_types=True default_type="callback" submit_label="Get a callback" %}
+      </div>
+    </aside>
+  </div>
+
+  {% if from_project %}
+  <section class="mt-5">
+    <div class="section-head"><h2>More in {{ p.project.name }}</h2><a href="{{ p.project.get_absolute_url }}" class="btn btn-outline-primary btn-sm">View project</a></div>
+    <div class="row g-3">{% for prop in from_project %}<div class="col-sm-6 col-lg-3">{% include "partials/property_card.html" with hide_actions=True %}</div>{% endfor %}</div>
+  </section>
+  {% endif %}
+  {% if similar %}
+  <section class="mt-5">
+    <div class="section-head"><h2>Similar properties</h2></div>
+    <div class="row g-3">{% for prop in similar|slice:":4" %}<div class="col-sm-6 col-lg-3">{% include "partials/property_card.html" with hide_actions=True %}</div>{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+
+<div class="sticky-contact d-lg-none">
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#revealModal" data-track="call_click"><i class="bi bi-telephone"></i> Call</button>
+  <a class="btn btn-whatsapp" href="https://wa.me/{{ site.whatsapp }}?text={{ wa_text|urlencode }}" target="_blank" rel="noopener" data-track="whatsapp_click"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+  <a class="btn btn-gold" href="#contact">Enquire</a>
+</div>
+
+<div class="modal fade" id="revealModal" tabindex="-1" aria-labelledby="revealTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title h4" id="revealTitle">Contact the {{ p.get_posted_by_type_display|lower }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">
+      <p class="small text-muted">Share your name and mobile number to see the phone number. We share your details with the lister so they can call you back.</p>
+      {% include "partials/enquiry_form.html" with property=p form_id="revealForm" default_type="number_reveal" compact=True submit_label="Show phone number" %}
+      <div id="revealResult" class="d-none text-center"></div>
+    </div>
+  </div></div>
+</div>
+
+<div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <form id="reportForm" action="{% url 'properties:report' p.pk %}" method="post">{% csrf_token %}
+      <div class="modal-header"><h2 class="modal-title h4" id="reportTitle">Report this listing</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <label class="form-label" for="id_reason">What is wrong?</label>{{ report_form.reason }}
+        <label class="form-label mt-3" for="id_details">Details (optional)</label>{{ report_form.details }}
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Submit report</button></div>
+    </form>
+  </div></div>
+</div>
+
+<div class="modal fade lightbox" id="lightbox" tabindex="-1" aria-label="Photo gallery" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered"><div class="modal-content">
+    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" style="z-index:5" data-bs-dismiss="modal" aria-label="Close"></button>
+    <div id="lightboxCarousel" class="carousel slide">
+      <div class="carousel-inner">
+        {% for img in images %}<div class="carousel-item{% if forloop.first %} active{% endif %}"><img src="{{ img.image.url }}" alt="{{ img.caption|default:p.title }} – photo {{ forloop.counter }}" loading="lazy"></div>
+        {% empty %}<div class="carousel-item active"><img src="{{ p.art_url }}" alt="Representative image for {{ p.title }}"></div>{% endfor %}
+      </div>
+      {% if images|length > 1 %}
+      <button class="carousel-control-prev" type="button" data-bs-target="#lightboxCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span><span class="visually-hidden">Previous</span></button>
+      <button class="carousel-control-next" type="button" data-bs-target="#lightboxCarousel" data-bs-slide="next"><span class="carousel-control-next-icon"></span><span class="visually-hidden">Next</span></button>
+      {% endif %}
+    </div>
+  </div></div>
+</div>
+{% endwith %}
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+(function(){const el=document.getElementById('map');if(!el||!window.L)return;const ll=[parseFloat(el.dataset.lat),parseFloat(el.dataset.lng)];
+const m=L.map(el,{scrollWheelZoom:false}).setView(ll,14);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors'}).addTo(m);L.marker(ll).addTo(m);})();
+</script>
+<script src="{% static 'js/tools.js' %}"></script>
+{% endblock %}

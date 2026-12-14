@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero hero-sm"><div class="container position-relative">{% include "partials/breadcrumbs.html" %}<h1 class="mt-2">Property tools</h1><p class="lead mb-0">Free calculators to plan your purchase in Delhi NCR.</p></div></section>
+<div class="container py-5"><div class="row g-3">
+  {% for slug, name, icon, desc in tools %}<div class="col-md-6"><a class="tool-tile" href="{% url 'tools:tool' slug %}"><span class="ic"><i class="bi {{ icon }}"></i></span><span><h2 class="h5 mb-1">{{ name }}</h2><p>{{ desc }}</p></span></a></div>{% endfor %}
+  <div class="col-md-6"><a class="tool-tile" href="{% url 'properties:compare' %}"><span class="ic"><i class="bi bi-layout-three-columns"></i></span><span><h2 class="h5 mb-1">Compare properties</h2><p>Price, area, price per sq ft and amenities side by side.</p></span></a></div>
+</div></div>
+{% endblock %}

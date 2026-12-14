@@ -1,7 +1,0 @@
-Hi {{ user.display_name }},
-
-Your listing "{{ property.title }}" needs a few changes before it can go live:
-
-{{ reason }}
-
-Edit and resubmit it from your dashboard: {{ site_url }}/dashboard/listings/

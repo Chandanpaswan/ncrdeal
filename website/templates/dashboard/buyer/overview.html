@@ -1,0 +1,21 @@
+{% extends "dashboard/_base.html" %}{% load ncr %}
+{% block dash %}
+<p class="eyebrow mb-1">{{ user.dashboard_label }}</p><h1>Hi {{ user.first_name|default:user.display_name }}</h1>
+<p class="text-muted mb-4">Track the homes you like and the people you've contacted.</p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><a class="kpi d-block text-decoration-none" href="{% url 'dashboard:favorites' %}"><div class="lbl">Favourites</div><div class="val">{{ kpis.favorites }}</div></a></div>
+  <div class="col-6 col-xl-3"><a class="kpi d-block text-decoration-none" href="{% url 'dashboard:saved_searches' %}"><div class="lbl">Saved searches</div><div class="val">{{ kpis.searches }}</div></a></div>
+  <div class="col-6 col-xl-3"><a class="kpi d-block text-decoration-none" href="{% url 'dashboard:enquiries' %}"><div class="lbl">Enquiries</div><div class="val">{{ kpis.enquiries }}</div></a></div>
+  <div class="col-6 col-xl-3"><a class="kpi d-block text-decoration-none" href="{% url 'dashboard:recent' %}"><div class="lbl">Viewed</div><div class="val">{{ kpis.viewed }}</div></a></div>
+</div>
+<div class="panel mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3" style="background:var(--ncr-deep);color:var(--ncr-cream)">
+  <div><h2 class="h4 text-white mb-1">Own a property?</h2><p class="mb-0" style="color:var(--ncr-laurel)">List it free and get enquiries from verified buyers and tenants.</p></div>
+  <a href="{% url 'properties:post' %}" class="btn btn-gold">Post property free</a>
+</div>
+<section class="mb-4"><div class="panel-title"><h2 class="h5 m-0">Favourites</h2><a href="{% url 'dashboard:favorites' %}" class="small">View all</a></div>
+  {% if favorites %}<div class="row g-3">{% for f in favorites %}<div class="col-md-6 col-xxl-3">{% include "partials/property_card.html" with prop=f.property %}</div>{% endfor %}</div>
+  {% else %}<div class="empty-state"><p class="mb-2">Tap the heart on any listing to save it here.</p><a href="{% url 'properties:search' %}" class="btn btn-primary btn-sm">Browse properties</a></div>{% endif %}
+</section>
+{% if recent %}<section><div class="panel-title"><h2 class="h5 m-0">Recently viewed</h2><a href="{% url 'dashboard:recent' %}" class="small">View all</a></div>
+  <div class="row g-3">{% for p in recent|slice:":4" %}<div class="col-md-6 col-xxl-3">{% include "partials/property_card.html" with prop=p %}</div>{% endfor %}</div></section>{% endif %}
+{% endblock %}

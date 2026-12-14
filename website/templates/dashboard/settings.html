@@ -1,0 +1,34 @@
+{% extends "dashboard/_base.html" %}
+{% block dash_title %}Settings{% endblock %}
+{% block dash %}
+<h1 class="mb-4">Settings</h1>
+<div class="row g-4">
+  <div class="col-xl-6">
+    <section class="panel mb-4"><h2 class="panel-title">Your details</h2>
+      <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="account">
+        <div class="row g-2"><div class="col-sm-6">{% include "partials/field.html" with field=account_form.first_name %}</div><div class="col-sm-6">{% include "partials/field.html" with field=account_form.last_name %}</div></div>
+        {% include "partials/field.html" with field=account_form.email %}
+        <p class="small text-muted">Mobile: {% if user.phone %}+91 {{ user.phone }}{% if user.is_phone_verified %} <span class="badge text-bg-success">Verified</span>{% endif %}{% else %}not added{% endif %}</p>
+        <button class="btn btn-primary">Save details</button>
+      </form></section>
+    <section class="panel"><h2 class="panel-title">Notifications</h2>
+      <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="prefs">
+        {% for f in pref_form %}{% include "partials/field.html" with field=f %}{% endfor %}
+        <button class="btn btn-primary">Save preferences</button>
+      </form></section>
+  </div>
+  <div class="col-xl-6">
+    <section class="panel mb-4"><h2 class="panel-title">{% if user.has_usable_password %}Change password{% else %}Set a password{% endif %}</h2>
+      <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="password">
+        {% for f in pw_form %}{% include "partials/field.html" with field=f %}{% endfor %}
+        <button class="btn btn-primary">Update password</button>
+      </form></section>
+    <section class="panel border-danger"><h2 class="panel-title text-danger">Delete account</h2>
+      <p class="small text-muted">This permanently removes your personal data, favourites and saved searches, and takes your active listings offline. Enquiry records required by law are kept in anonymised form.</p>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete">
+        <label class="form-label small" for="delConfirm">Type <strong>DELETE</strong> to confirm</label>
+        <div class="input-group"><input id="delConfirm" name="confirm" class="form-control" autocomplete="off" required><button class="btn btn-danger">Delete my account</button></div>
+      </form></section>
+  </div>
+</div>
+{% endblock %}

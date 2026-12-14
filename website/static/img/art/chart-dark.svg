@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F4A42"/><stop offset="1" stop-color="#0A3B35"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#g)"/>
+<circle cx="640" cy="120" r="58" fill="#D8C2A4" opacity="0.35"/>
+<svg x="200" y="90" width="400" height="382" viewBox="0 0 360 260" preserveAspectRatio="xMidYMax meet"><rect x="40" y="180" width="34" height="50" fill="#1B5446" stroke="#D8C2A4" stroke-width="2"/><rect x="96" y="150" width="34" height="80" fill="#1B5446" stroke="#D8C2A4" stroke-width="2"/><rect x="152" y="125" width="34" height="105" fill="#1B5446" stroke="#D8C2A4" stroke-width="2"/><rect x="208" y="90" width="34" height="140" fill="#1B5446" stroke="#D8C2A4" stroke-width="2"/><rect x="264" y="45" width="34" height="185" fill="#D8C2A4" stroke="#D8C2A4" stroke-width="2"/>
+<polyline points="40,170 110,140 170,118 230,80 310,30" fill="none" stroke="#D8C2A4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="288,28 312,28 312,52" fill="none" stroke="#D8C2A4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="20" y1="230" x2="340" y2="230" stroke="#D8C2A4" stroke-width="2.6"/></svg>
+<rect y="470" width="800" height="30" fill="#0A3B35"/>
+</svg>

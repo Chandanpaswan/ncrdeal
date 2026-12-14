@@ -1,0 +1,21 @@
+{% extends "dashboard/_base.html" %}{% load ncr %}
+{% block dash_title %}Reports{% endblock %}
+{% block dash %}
+<h1 class="mb-1">Listing reports</h1><p class="text-muted mb-4">Reports from users about wrong or fake listings.</p>
+{% for r in page_obj %}
+<article class="panel mb-3{% if r.status != 'open' %} opacity-75{% endif %}">
+  <div class="d-flex flex-wrap justify-content-between gap-2">
+    <div><span class="badge {% if r.status == 'open' %}text-bg-warning{% else %}text-bg-light{% endif %}">{{ r.get_status_display }}</span> <strong>{{ r.get_reason_display }}</strong>
+      <div><a href="{{ r.property.get_absolute_url }}" target="_blank" rel="noopener">{{ r.property.title }}</a> <span class="small text-muted">(ID {{ r.property_id }})</span></div>
+      {% if r.details %}<p class="small mb-1 mt-1">{{ r.details }}</p>{% endif %}
+      <div class="small text-muted">{{ r.reporter.email|default:"Anonymous" }} · {{ r.created_at|ago }}</div></div>
+    {% if r.status == 'open' %}<div class="d-flex gap-2 align-items-start flex-wrap">
+      <form method="post" data-confirm="Take this listing down? The lister will see it as rejected.">{% csrf_token %}<input type="hidden" name="id" value="{{ r.pk }}"><input type="hidden" name="action" value="resolve"><input type="hidden" name="take_down" value="1"><button class="btn btn-sm btn-danger">Take listing down</button></form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ r.pk }}"><input type="hidden" name="action" value="resolve"><button class="btn btn-sm btn-outline-success">Mark resolved</button></form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ r.pk }}"><input type="hidden" name="action" value="dismiss"><button class="btn btn-sm btn-outline-secondary">Dismiss</button></form>
+    </div>{% endif %}
+  </div>
+</article>
+{% empty %}<div class="empty-state"><i class="bi bi-flag fs-1 text-success"></i><p class="mt-2 mb-0">No reports.</p></div>{% endfor %}
+{% include "partials/pagination.html" %}
+{% endblock %}

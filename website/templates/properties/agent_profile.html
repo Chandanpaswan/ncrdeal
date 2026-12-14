@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero hero-sm"><div class="container position-relative">
+  <nav aria-label="Breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/">Home</a></li><li class="breadcrumb-item"><a href="/agents/">Agents</a></li><li class="breadcrumb-item active" aria-current="page">{{ profile.public_name }}</li></ol></nav>
+  <h1 class="mt-2">{{ profile.public_name }}</h1>
+  <p class="lead mb-2">{{ listing_count }} active listing{{ listing_count|pluralize }} · {{ profile.city.name|default:"Delhi NCR" }}</p>
+  <div class="d-flex gap-2 flex-wrap">{% if profile.is_verified %}<span class="badge b-verified"><i class="bi bi-patch-check-fill"></i> Verified agent</span>{% endif %}{% if profile.rera_number %}<span class="badge b-rera">RERA {{ profile.rera_number }}</span>{% endif %}</div>
+</div></section>
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      {% if profile.bio %}<div class="prose mb-4">{{ profile.bio|linebreaks }}</div>{% endif %}
+      {% if profile.localities_served.all %}<h2 class="h4 serif">Localities served</h2><div class="link-cloud mb-4">{% for l in profile.localities_served.all %}<a href="{{ l.get_absolute_url }}">{{ l.name }}</a>{% endfor %}</div>{% endif %}
+      <h2 class="h3">Listings</h2>
+      <div class="row g-3">{% for prop in page_obj %}<div class="col-md-6">{% include "partials/property_card.html" %}</div>{% empty %}<p class="text-muted">No active listings.</p>{% endfor %}</div>
+      {% include "partials/pagination.html" %}
+    </div>
+    <aside class="col-lg-4"><div class="ncr-card p-4 lister-card">
+      <h2 class="h4 serif">Contact {{ profile.public_name }}</h2>
+      {% include "partials/enquiry_form.html" with source="contact_page" default_type="callback" submit_label="Request a callback" %}
+    </div></aside>
+  </div>
+</div>
+{% endblock %}

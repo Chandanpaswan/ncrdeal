@@ -1,0 +1,44 @@
+{% extends "dashboard/_base.html" %}{% load ncr %}
+{% block dash_title %}Leads{% endblock %}
+{% block dash %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1>Leads</h1>
+  <div class="d-flex gap-2">
+    <div class="btn-group btn-group-sm" role="group" aria-label="View">
+      <a href="{% url_replace view='board' page='' %}" class="btn btn-outline-primary{% if view == 'board' %} active{% endif %}"><i class="bi bi-kanban me-1"></i>Board</a>
+      <a href="{% url_replace view='table' %}" class="btn btn-outline-primary{% if view != 'board' %} active{% endif %}"><i class="bi bi-table me-1"></i>Table</a>
+    </div>
+    <a href="{% url_replace export='csv' %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-download me-1"></i>CSV</a>
+  </div>
+</div>
+<form method="get" class="panel mb-3 row g-2 align-items-end mx-0"><input type="hidden" name="view" value="{{ view }}">
+  <div class="col-md-3"><label class="form-label small" for="lq">Search</label><input id="lq" name="q" value="{{ request.GET.q }}" class="form-control form-control-sm" placeholder="Name, phone, email"></div>
+  {% if view != 'board' %}<div class="col-6 col-md-2"><label class="form-label small" for="ls">Status</label><select id="ls" name="status" class="form-select form-select-sm"><option value="">Any</option>{% for v, l in statuses %}<option value="{{ v }}"{% if request.GET.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="col-6 col-md-2"><label class="form-label small" for="lsrc">Source</label><select id="lsrc" name="source" class="form-select form-select-sm"><option value="">Any</option>{% for v, l in sources %}<option value="{{ v }}"{% if request.GET.source == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-6 col-md-2"><label class="form-label small" for="la">Assigned</label><select id="la" name="assigned" class="form-select form-select-sm"><option value="">Anyone</option>{% for s in staff %}<option value="{{ s.pk }}"{% if request.GET.assigned == s.pk|stringformat:'s' %} selected{% endif %}>{{ s.display_name }}</option>{% endfor %}</select></div>
+  <div class="col-6 col-md-1"><label class="form-label small" for="lp">Priority</label><select id="lp" name="priority" class="form-select form-select-sm"><option value="">Any</option>{% for v, l in priorities %}<option value="{{ v }}"{% if request.GET.priority == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-2 d-flex gap-2 align-items-center"><div class="form-check small m-0"><input class="form-check-input" type="checkbox" name="overdue" value="1" id="lo"{% if request.GET.overdue %} checked{% endif %}><label class="form-check-label" for="lo">Overdue</label></div><button class="btn btn-primary btn-sm">Filter</button></div>
+</form>
+{% if view == 'board' %}
+<div class="board">{% for col in columns %}
+  <section class="board-col" aria-label="{{ col.label }}"><h3>{{ col.label }} <span class="text-muted">{{ col.count }}</span></h3>
+  {% for lead in col.items %}{% include "dashboard/admin/_lead_card.html" %}{% empty %}<p class="small text-muted">Nothing here.</p>{% endfor %}
+  {% if col.count > 30 %}<a class="small" href="?view=table">+ {{ col.count|add:"-30" }} more in table view</a>{% endif %}
+  </section>{% endfor %}</div>
+{% else %}
+<div class="panel p-0"><div class="table-responsive"><table class="table table-ncr table-cards">
+<thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>About</th><th>Source</th><th>Status</th><th>Priority</th><th>Assigned</th><th>Follow-up</th></tr></thead><tbody>
+{% for lead in page_obj %}{% with e=lead.enquiry %}<tr>
+  <td data-label="Date" class="small text-nowrap">{{ e.created_at|date:"j M, H:i" }}</td>
+  <td data-label="Name"><a href="{% url 'dashboard:admin_lead' lead.pk %}" class="fw-semibold">{{ e.name }}</a></td>
+  <td data-label="Phone" class="text-nowrap"><a href="tel:+91{{ e.phone }}">{{ e.phone }}</a></td>
+  <td data-label="About" class="small">{{ e.subject|truncatechars:40 }}</td>
+  <td data-label="Source" class="small">{{ e.get_source_display }}</td>
+  <td data-label="Status"><span class="badge text-bg-light">{{ lead.get_status_display }}</span></td>
+  <td data-label="Priority" class="prio-{{ lead.priority }}">{{ lead.get_priority_display }}</td>
+  <td data-label="Assigned" class="small">{{ lead.assigned_to.display_name|default:"–" }}</td>
+  <td data-label="Follow-up" class="small{% if lead.is_overdue %} text-danger fw-semibold{% endif %}">{{ lead.next_follow_up|date:"j M, H:i"|default:"–" }}</td>
+</tr>{% endwith %}{% empty %}<tr><td colspan="9" class="text-center text-muted py-4">No leads match.</td></tr>{% endfor %}</tbody></table></div></div>
+{% include "partials/pagination.html" %}
+{% endif %}
+{% endblock %}

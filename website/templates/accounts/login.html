@@ -1,0 +1,39 @@
+{% extends "accounts/_auth_base.html" %}{% load ncr %}
+{% block title %}Log in | NCR Deal{% endblock %}
+{% block box %}
+<h1 class="h2 mb-1">Welcome back</h1>
+<p class="text-muted small mb-4">New to NCR Deal? <a class="fw-semibold link-underline" href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create a free account</a></p>
+
+<ul class="nav nav-pills auth-tabs mb-4" role="tablist">
+  <li class="nav-item flex-fill" role="presentation"><button class="nav-link w-100 active" id="pw-tab" data-bs-toggle="pill" data-bs-target="#pw" type="button" role="tab" aria-controls="pw" aria-selected="true"><i class="bi bi-key me-1"></i>Password</button></li>
+  <li class="nav-item flex-fill" role="presentation"><button class="nav-link w-100" id="otp-tab" data-bs-toggle="pill" data-bs-target="#otp" type="button" role="tab" aria-controls="otp" aria-selected="false"><i class="bi bi-phone me-1"></i>Mobile OTP</button></li>
+</ul>
+
+<div class="tab-content">
+  <div class="tab-pane fade show active" id="pw" role="tabpanel" aria-labelledby="pw-tab">
+    <form method="post" action="{% url 'accounts:login' %}" novalidate data-loading id="loginForm">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% if form.non_field_errors %}<div class="alert alert-danger d-flex gap-2 align-items-start small" role="alert"><i class="bi bi-exclamation-circle mt-1"></i><div>{{ form.non_field_errors.0 }}</div></div>{% endif %}
+      {% include "partials/field.html" with field=form.username %}
+      {% include "accounts/_password_input.html" with field=form.password %}
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div class="form-check m-0">
+          <input class="form-check-input" type="checkbox" name="remember" id="id_remember"{% if form.remember.value %} checked{% endif %}>
+          <label class="form-check-label small" for="id_remember">Keep me logged in</label>
+        </div>
+        <a class="small fw-semibold" href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+      </div>
+      <button class="btn btn-primary btn-lg w-100" type="submit"><span class="btn-label">Log in</span></button>
+    </form>
+  </div>
+  <div class="tab-pane fade" id="otp" role="tabpanel" aria-labelledby="otp-tab">
+    <form method="post" action="{% url 'accounts:otp_start' %}" novalidate data-loading>{% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <p class="small text-muted">We'll text a 6-digit code to your registered mobile number. New numbers can sign up the same way.</p>
+      {% include "partials/field.html" with field=otp_form.phone %}
+      <button class="btn btn-primary btn-lg w-100" type="submit"><span class="btn-label">Send OTP</span></button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

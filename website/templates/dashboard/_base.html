@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% load static ncr %}
+{% block title %}{% block dash_title %}Dashboard{% endblock %} | NCR Deal{% endblock %}
+{% block extra_head %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="dash">
+  <aside class="dash-side" aria-label="Dashboard navigation">
+    <div class="who">
+      <span class="avatar">{{ user.initials }}</span>
+      <div><strong>{{ user.display_name }}</strong><small>{{ user.get_role_display }}{% if user.profile.is_verified %} · Verified{% endif %}</small></div>
+    </div>
+    <button class="btn btn-sm btn-outline-light w-100 d-lg-none mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#dashNav" aria-expanded="false" aria-controls="dashNav"><i class="bi bi-list me-1"></i>Menu</button>
+    <nav id="dashNav" class="collapse d-lg-block">
+      <a href="{% url 'dashboard:home' %}" class="{% if section == 'overview' %}active{% endif %}"{% if section == 'overview' %} aria-current="page"{% endif %}><i class="bi bi-grid"></i>{{ user.dashboard_label }}</a>
+      {% if user.is_team %}
+      <div class="grp">Operations</div>
+      <a href="{% url 'dashboard:approvals' %}" class="{% if section == 'approvals' %}active{% endif %}"><i class="bi bi-check2-square"></i>Approvals</a>
+      <a href="{% url 'dashboard:admin_properties' %}" class="{% if section == 'properties' %}active{% endif %}"><i class="bi bi-buildings"></i>Properties</a>
+      <a href="{% url 'dashboard:admin_leads' %}" class="{% if section == 'leads' %}active{% endif %}"><i class="bi bi-kanban"></i>Leads</a>
+      {% if user.is_site_admin %}<a href="{% url 'dashboard:admin_users' %}" class="{% if section == 'users' %}active{% endif %}"><i class="bi bi-people"></i>Users</a>{% endif %}
+      <a href="{% url 'dashboard:admin_reports' %}" class="{% if section == 'reports' %}active{% endif %}"><i class="bi bi-flag"></i>Reports</a>
+      <a href="{% url 'dashboard:admin_analytics' %}" class="{% if section == 'analytics' %}active{% endif %}"><i class="bi bi-graph-up"></i>Analytics</a>
+      {% if user.is_staff %}<a href="/{{ ADMIN_URL }}"><i class="bi bi-gear-wide-connected"></i>Content admin</a>{% endif %}
+      {% elif user.can_post_property %}
+      <div class="grp">Selling</div>
+      <a href="{% url 'dashboard:listings' %}" class="{% if section == 'listings' %}active{% endif %}"><i class="bi bi-house"></i>My listings</a>
+      <a href="{% url 'properties:post' %}"><i class="bi bi-plus-circle"></i>Post property</a>
+      <a href="{% url 'dashboard:leads' %}" class="{% if section == 'leads' %}active{% endif %}"><i class="bi bi-inbox"></i>Leads</a>
+      {% if user.role == 'builder' %}<a href="{% url 'dashboard:projects' %}" class="{% if section == 'projects' %}active{% endif %}"><i class="bi bi-building"></i>Projects</a>{% endif %}
+      {% if user.role in 'agent,builder' %}<a href="{% url 'dashboard:profile' %}" class="{% if section == 'profile' %}active{% endif %}"><i class="bi bi-person-badge"></i>Public profile</a>{% endif %}
+      {% endif %}
+      <div class="grp">My activity</div>
+      <a href="{% url 'dashboard:favorites' %}" class="{% if section == 'favorites' %}active{% endif %}"><i class="bi bi-heart"></i>Favourites</a>
+      <a href="{% url 'dashboard:saved_searches' %}" class="{% if section == 'searches' %}active{% endif %}"><i class="bi bi-bell"></i>Saved searches</a>
+      <a href="{% url 'dashboard:enquiries' %}" class="{% if section == 'enquiries' %}active{% endif %}"><i class="bi bi-chat-dots"></i>My enquiries</a>
+      <a href="{% url 'dashboard:recent' %}" class="{% if section == 'recent' %}active{% endif %}"><i class="bi bi-clock-history"></i>Recently viewed</a>
+      <div class="grp">Account</div>
+      <a href="{% url 'dashboard:notifications' %}" class="{% if section == 'notifications' %}active{% endif %}"><i class="bi bi-bell"></i>Notifications{% if unread_count %}<span class="count">{{ unread_count }}</span>{% endif %}</a>
+      <a href="{% url 'dashboard:settings' %}" class="{% if section == 'settings' %}active{% endif %}"><i class="bi bi-sliders"></i>Settings</a>
+      <form method="post" action="{% url 'accounts:logout' %}" class="m-0">{% csrf_token %}<button type="submit" class="dash-logout"><i class="bi bi-box-arrow-right"></i>Log out</button></form>
+    </nav>
+  </aside>
+  <main class="dash-main" id="dash-main">
+    {% block dash %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+{% block extra_js %}
+{% block charts %}{% endblock %}
+{% endblock %}

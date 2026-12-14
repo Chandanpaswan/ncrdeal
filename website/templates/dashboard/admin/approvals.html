@@ -1,0 +1,35 @@
+{% extends "dashboard/_base.html" %}{% load ncr %}
+{% block dash_title %}Approvals{% endblock %}
+{% block dash %}
+<h1>Approval queue</h1><p class="text-muted mb-4">{{ page_obj.paginator.count }} listing{{ page_obj.paginator.count|pluralize }} waiting, oldest first.</p>
+{% if page_obj %}
+<form method="post" id="bulkForm" class="mb-3 d-flex gap-2 align-items-center">{% csrf_token %}<input type="hidden" name="action" value="approve">
+  <button class="btn btn-primary btn-sm"><i class="bi bi-check2-all me-1"></i>Approve selected</button><span class="small text-muted">Tick listings below first.</span></form>
+{% for p in page_obj %}
+<article class="panel mb-3">
+  <div class="row g-3">
+    <div class="col-md-3"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="ids" value="{{ p.pk }}" form="bulkForm" id="sel{{ p.pk }}"><label class="form-check-label small" for="sel{{ p.pk }}">Select</label></div>
+      <img src="{{ p.cover_url }}" alt="" class="w-100 rounded" style="aspect-ratio:4/3;object-fit:cover" loading="lazy">
+      <div class="small text-muted mt-1">{{ p.images.all|length }} photo{{ p.images.all|length|pluralize }}</div></div>
+    <div class="col-md-6">
+      <h2 class="h5 mb-1"><a href="{{ p.get_absolute_url }}" target="_blank" rel="noopener">{{ p.title }}</a></h2>
+      <div class="fw-bold text-success mb-2">{{ p.price_display }}{% if p.price_per_sqft %} <span class="small text-muted fw-normal">· ₹{{ p.price_per_sqft|indian }}/sq ft</span>{% endif %}</div>
+      <div class="small mb-2">{{ p.property_type.name }} · {{ p.get_listing_type_display }} · {{ p.locality.name }}, {{ p.city.name }}</div>
+      <p class="small text-muted mb-2">{{ p.description|truncatechars:280 }}</p>
+      <div class="small"><strong>Lister:</strong> {{ p.lister.display_name }} ({{ p.lister.get_role_display }}){% if p.lister.profile.is_verified %} <span class="badge text-bg-success">Verified</span>{% endif %} · {{ p.lister.email }}{% if p.lister.phone %} · +91 {{ p.lister.phone }}{% endif %}</div>
+      <div class="small text-muted">Submitted {{ p.updated_at|ago }}</div>
+    </div>
+    <div class="col-md-3">
+      <form method="post" class="mb-2">{% csrf_token %}<input type="hidden" name="id" value="{{ p.pk }}"><input type="hidden" name="action" value="approve"><button class="btn btn-success w-100"><i class="bi bi-check2 me-1"></i>Approve</button></form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ p.pk }}">
+        <label class="form-label small" for="reason{{ p.pk }}">Reason (sent to lister)</label>
+        <textarea id="reason{{ p.pk }}" name="reason" rows="3" class="form-control form-control-sm mb-2" placeholder="e.g. Photos are blurry; price looks wrong"></textarea>
+        <div class="d-flex gap-2"><button name="action" value="changes" class="btn btn-outline-warning btn-sm flex-fill">Ask for changes</button><button name="action" value="reject" class="btn btn-outline-danger btn-sm flex-fill">Reject</button></div>
+      </form>
+    </div>
+  </div>
+</article>
+{% endfor %}
+{% include "partials/pagination.html" %}
+{% else %}<div class="empty-state"><i class="bi bi-check2-circle fs-1 text-success"></i><p class="mt-2 mb-0">All caught up. Nothing waiting for approval.</p></div>{% endif %}
+{% endblock %}

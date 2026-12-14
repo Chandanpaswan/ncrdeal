@@ -1,0 +1,17 @@
+<article class="proj-card">
+  <div class="media">
+    <img src="{{ project.cover_url }}" alt="{{ project.name }} by {{ project.builder.name }}" loading="lazy" width="800" height="450">
+    {% if not project.has_photo %}<span class="photo-count">Representative image</span>{% endif %}
+    <div class="position-absolute top-0 start-0 p-2 d-flex gap-1">
+      <span class="badge {% if project.status == 'ready' %}b-ready{% elif project.status == 'new_launch' %}b-featured{% else %}b-uc{% endif %}">{{ project.get_status_display }}</span>
+      {% if project.rera_id %}<span class="badge b-rera">RERA</span>{% endif %}
+    </div>
+  </div>
+  <div class="body">
+    <h3><a href="{{ project.get_absolute_url }}">{{ project.name }}</a></h3>
+    <div class="by mb-2">by {{ project.builder.name }} · {{ project.locality.name }}, {{ project.city.name }}</div>
+    <div class="price mb-1">{{ project.price_range_display }}</div>
+    <div class="small text-muted">{{ project.bhk_summary }}</div>
+    {% if project.possession_date and project.status != 'ready' %}<div class="small mt-2"><i class="bi bi-calendar-event text-mod"></i> Possession {{ project.possession_date|date:"M Y" }}</div>{% endif %}
+  </div>
+</article>

@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load ncr %}
+{% block schema %}{% json_ld schema %}{% endblock %}
+{% block content %}
+<article>
+  <header class="hero hero-sm"><div class="container position-relative" style="max-width:860px">
+    {% include "partials/breadcrumbs.html" %}
+    <p class="eyebrow mt-3 mb-2"><a href="{{ post.category.get_absolute_url }}" class="text-gold">{{ post.category.name }}</a></p>
+    <h1 class="mb-3">{{ post.title }}</h1>
+    <p class="lead mb-0">{{ post.excerpt }}</p>
+    <p class="small mt-3 mb-0" style="color:var(--ncr-laurel)">By {{ post.author.display_name|default:"NCR Deal" }} · {{ post.published_at|date:"j F Y" }} · {{ post.reading_time }} min read</p>
+  </div></header>
+  <div class="container py-5" style="max-width:860px">
+    <img src="{{ post.image_url }}" alt="" class="w-100 rounded-4 mb-4" style="aspect-ratio:16/8;object-fit:cover">
+    <div class="prose">{{ post.content|safe }}</div>
+    {% if post.tags.all %}<div class="link-cloud mt-4">{% for t in post.tags.all %}<a href="{% url 'blog:list' %}?tag={{ t.slug }}">#{{ t.name }}</a>{% endfor %}</div>{% endif %}
+    <div class="d-flex gap-2 mt-4">
+      <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text={{ post.title|urlencode }}%20{{ SITE_URL|urlencode }}{{ post.get_absolute_url|urlencode }}"><i class="bi bi-whatsapp"></i> Share</a>
+      <button class="btn btn-ghost btn-sm" data-share="copy" data-url="{{ SITE_URL }}{{ post.get_absolute_url }}"><i class="bi bi-link-45deg"></i> Copy link</button>
+    </div>
+  </div>
+</article>
+{% if listings %}<section class="container pb-4"><h2>Listings mentioned in this guide</h2><div class="row g-3">{% for prop in listings %}<div class="col-sm-6 col-lg-3">{% include "partials/property_card.html" with hide_actions=True %}</div>{% endfor %}</div></section>{% endif %}
+{% if related %}<section class="container pb-5"><h2>Related reading</h2><div class="row g-4">{% for post in related %}<div class="col-md-4">{% include "blog/_card.html" %}</div>{% endfor %}</div></section>{% endif %}
+{% endblock %}

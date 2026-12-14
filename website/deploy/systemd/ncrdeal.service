@@ -1,0 +1,28 @@
+[Unit]
+Description=NCR Deal (Django / gunicorn)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=notify
+User=ncrdeal
+Group=ncrdeal
+WorkingDirectory=/var/www/ncrdeal/current
+Environment=DJANGO_SETTINGS_MODULE=config.settings.prod
+RuntimeDirectory=ncrdeal
+RuntimeDirectoryMode=0755
+ExecStart=/var/www/ncrdeal/current/.venv/bin/gunicorn config.wsgi:application \
+    --workers 3 --timeout 60 --bind unix:/run/ncrdeal/gunicorn.sock --umask 007 \
+    --access-logfile - --error-logfile -
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=3
+# hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/www/ncrdeal/shared/media
+
+[Install]
+WantedBy=multi-user.target

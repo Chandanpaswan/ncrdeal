@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load ncr %}
+{% block content %}
+<section class="hero hero-sm"><div class="container position-relative">
+  <nav aria-label="Breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/">Home</a></li><li class="breadcrumb-item active" aria-current="page">Localities</li></ol></nav>
+  <h1 class="mt-2">Localities &amp; sectors across Delhi NCR</h1>
+  <p class="lead mb-0">Guides with prices, connectivity, pros and cons for every area we cover.</p>
+</div></section>
+<div class="container py-5">
+  <div class="row g-4">
+    {% for c in cities %}
+    <div class="col-md-6 col-lg-4"><div class="ncr-card p-4 h-100">
+      <h2 class="h3"><a href="{{ c.get_absolute_url }}" class="text-deep">{{ c.name }}</a></h2>
+      <p class="small text-muted">{{ c.tagline }}</p>
+      <ul class="list-unstyled small mb-0" style="columns:2">{% for l in c.localities.all %}{% if l.is_active %}<li class="py-1"><a href="{{ l.get_absolute_url }}">{{ l.name }}</a></li>{% endif %}{% endfor %}</ul>
+    </div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

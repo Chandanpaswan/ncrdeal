@@ -1,0 +1,38 @@
+{% load ncr %}{% with p=prop %}
+<article class="prop-card{% if p.is_closed %} closed{% endif %}"{% if p.is_closed %} data-closed="{{ p.get_status_display }}"{% endif %}>
+  <div class="media"{% if p.is_closed %} data-closed="{{ p.get_status_display }}"{% endif %}>
+    <img src="{{ p.cover_url }}" alt="{{ p.title }}" loading="lazy" width="800" height="500">
+    <div class="badges">
+      {% if p.is_featured %}<span class="badge b-featured">Featured</span>{% endif %}
+      {% if p.is_verified %}<span class="badge b-verified"><i class="bi bi-patch-check-fill"></i> Verified</span>{% endif %}
+      {% if p.rera_id %}<span class="badge b-rera">RERA</span>{% endif %}
+    </div>
+    {% with n=p.images.all|length %}{% if n %}<span class="photo-count"><i class="bi bi-camera"></i> {{ n }}</span>{% else %}<span class="photo-count">Representative image</span>{% endif %}{% endwith %}
+    <button class="fav-btn{% if p.pk in favorite_ids %} saved{% endif %}" data-fav="{{ p.pk }}" aria-label="Save {{ p.title }} to favourites" aria-pressed="{% if p.pk in favorite_ids %}true{% else %}false{% endif %}"><i class="bi bi-heart"></i></button>
+  </div>
+  <div class="body">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <div><div class="price">{{ p.price_display }}</div>{% if p.price_per_sqft %}<div class="psf">{{ p.price_per_sqft_display }}</div>{% endif %}</div>
+      <span class="badge b-{{ p.posted_by_type }}">{{ p.get_posted_by_type_display }}</span>
+    </div>
+    <h3 class="title"><a href="{{ p.get_absolute_url }}">{{ p.title }}</a></h3>
+    <div class="society">{% if p.project_label %}<i class="bi bi-buildings"></i> {{ p.project_label }} · {% endif %}{{ p.location_label }}</div>
+    <div class="facts">
+      {% if p.bedrooms %}<span><i class="bi bi-door-open"></i>{{ p.bedrooms }} BHK</span>{% endif %}
+      {% if p.area_display %}<span><i class="bi bi-aspect-ratio"></i>{{ p.area_display }}</span>{% endif %}
+      {% if p.furnishing %}<span><i class="bi bi-lamp"></i>{{ p.get_furnishing_display }}</span>{% endif %}
+      <span><i class="bi bi-calendar-check"></i>{% if p.possession_status == 'ready' %}Ready{% else %}Under constr.{% endif %}</span>
+    </div>
+    <div class="meta mt-auto">
+      <span>Posted {{ p.published_at|default:p.created_at|ago }}</span>
+      <label class="compare-check"><input type="checkbox" data-compare="{{ p.pk }}"{% if p.pk in compare_ids %} checked{% endif %}> Compare</label>
+    </div>
+    {% if not hide_actions %}
+    <div class="actions">
+      <a href="{{ p.get_absolute_url }}#contact" class="btn btn-primary"><i class="bi bi-telephone"></i> Contact</a>
+      <a href="https://wa.me/{{ site.whatsapp }}?text={{ 'Hi, I am interested in '|add:p.title|urlencode }}%20{{ SITE_URL|urlencode }}{{ p.get_absolute_url|urlencode }}" class="btn btn-whatsapp" target="_blank" rel="noopener" data-track="whatsapp_click" aria-label="WhatsApp about {{ p.title }}"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+    </div>
+    {% endif %}
+  </div>
+</article>
+{% endwith %}

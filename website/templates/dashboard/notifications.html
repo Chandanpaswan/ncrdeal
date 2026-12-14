@@ -1,0 +1,18 @@
+{% extends "dashboard/_base.html" %}{% load ncr %}
+{% block dash_title %}Notifications{% endblock %}
+{% block dash %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <h1>Notifications</h1>
+  <form method="post">{% csrf_token %}<button class="btn btn-outline-primary btn-sm">Mark all as read</button></form>
+</div>
+<div class="panel p-0">
+  {% for n in page_obj %}
+  <a href="{{ n.link|default:'#' }}" class="d-flex gap-3 p-3 border-bottom text-reset text-decoration-none{% if not n.is_read %} bg-cream{% endif %}">
+    <span class="kpi-ic"><i class="bi bi-{% if n.notif_type == 'lead' %}inbox{% elif n.notif_type == 'approval' %}check2-circle{% elif n.notif_type == 'rejection' %}exclamation-circle{% elif n.notif_type == 'price_drop' %}graph-down-arrow{% else %}bell{% endif %} text-success fs-5"></i></span>
+    <span class="flex-grow-1"><strong class="d-block">{{ n.title }}</strong><span class="small text-muted">{{ n.message|truncatechars:160 }}</span></span>
+    <small class="text-muted text-nowrap">{{ n.created_at|ago }}</small>
+  </a>
+  {% empty %}<div class="empty-state m-3"><i class="bi bi-bell fs-1 text-success"></i><p class="mt-2 mb-0">No notifications yet.</p></div>{% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

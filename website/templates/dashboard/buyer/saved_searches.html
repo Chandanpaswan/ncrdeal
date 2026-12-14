@@ -1,0 +1,15 @@
+{% extends "dashboard/_base.html" %}{% load ncr %}
+{% block dash_title %}Saved searches{% endblock %}
+{% block dash %}
+<h1 class="mb-1">Saved searches</h1><p class="text-muted mb-4">We'll alert you when new listings match.</p>
+{% for s in searches %}
+<div class="panel mb-3 d-flex flex-wrap gap-3 align-items-center">
+  <div class="flex-grow-1"><a href="{% url 'properties:search' %}?{{ s.querystring }}" class="fw-bold">{{ s.name }}</a><div class="small text-muted">Saved {{ s.created_at|date:"j M Y" }}{% if s.last_sent_at %} · last alert {{ s.last_sent_at|ago }}{% endif %}</div></div>
+  <form method="post" class="d-flex gap-2 align-items-center" data-auto-submit>{% csrf_token %}<input type="hidden" name="id" value="{{ s.pk }}">
+    <label class="visually-hidden" for="freq{{ s.pk }}">Alert frequency</label>
+    <select id="freq{{ s.pk }}" name="alert_frequency" class="form-select form-select-sm">{% for v, l in frequencies %}<option value="{{ v }}"{% if v == s.alert_frequency %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <noscript><button class="btn btn-sm btn-outline-primary">Save</button></noscript></form>
+  <form method="post" data-confirm="Delete this saved search?">{% csrf_token %}<input type="hidden" name="id" value="{{ s.pk }}"><input type="hidden" name="action" value="delete"><button class="btn btn-sm btn-outline-danger" aria-label="Delete {{ s.name }}"><i class="bi bi-trash"></i></button></form>
+</div>
+{% empty %}<div class="empty-state"><i class="bi bi-bell fs-1 text-success"></i><p class="mt-2">Run a search and tap <strong>Save search</strong> to get alerts.</p><a href="{% url 'properties:search' %}" class="btn btn-primary">Start searching</a></div>{% endfor %}
+{% endblock %}

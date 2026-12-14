@@ -1,0 +1,24 @@
+{% extends "dashboard/_base.html" %}{% load ncr %}
+{% block dash %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+  <div><p class="eyebrow mb-1">{{ user.dashboard_label }}</p><h1>Hi {{ user.first_name|default:user.display_name }}</h1><p class="text-muted m-0">Here's how your listings did in the last 30 days.</p></div>
+  <a href="{% url 'properties:post' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Post property</a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><a class="kpi d-block text-decoration-none" href="{% url 'dashboard:listings' %}?status=approved"><div class="lbl">Live listings</div><div class="val">{{ kpis.active }}</div></a></div>
+  <div class="col-6 col-xl-3"><a class="kpi d-block text-decoration-none" href="{% url 'dashboard:listings' %}?status=pending"><div class="lbl">Awaiting approval</div><div class="val">{{ kpis.pending }}</div></a></div>
+  <div class="col-6 col-xl-3"><div class="kpi"><div class="lbl">Views (30 days)</div><div class="val">{{ kpis.views|indian }}</div></div></div>
+  <div class="col-6 col-xl-3"><a class="kpi d-block text-decoration-none" href="{% url 'dashboard:leads' %}"><div class="lbl">Leads (30 days)</div><div class="val">{{ kpis.leads }}</div></a></div>
+</div>
+{% for p in rejected %}<div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center"><i class="bi bi-exclamation-triangle"></i><div class="flex-grow-1"><strong>Changes needed:</strong> {{ p.title }} — {{ p.rejection_reason|default:"see notes" }}</div><a href="{% url 'dashboard:listing_edit' p.pk %}" class="btn btn-sm btn-warning">Edit listing</a></div>{% endfor %}
+{% for p in expiring %}<div class="alert alert-info d-flex flex-wrap gap-2 align-items-center"><i class="bi bi-hourglass-split"></i><div class="flex-grow-1"><strong>Expires {{ p.expires_at|date:"j M" }}:</strong> {{ p.title }}</div>
+  <form method="post" action="{% url 'dashboard:listing_action' p.pk %}">{% csrf_token %}<input type="hidden" name="action" value="renew"><input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-sm btn-primary">Renew</button></form></div>{% endfor %}
+<div class="row g-4">
+  <div class="col-xl-8"><section class="panel" data-stats data-days="30"><h2 class="panel-title">Views and leads</h2><div style="height:280px"><canvas id="chartActivity" aria-label="Daily views and leads chart" role="img"></canvas></div></section></div>
+  <div class="col-xl-4"><section class="panel h-100"><h2 class="panel-title">Latest leads <a href="{% url 'dashboard:leads' %}" class="small fw-normal">All</a></h2>
+    {% for lead in recent_leads %}<div class="py-2 border-bottom"><strong>{{ lead.enquiry.name }}</strong> <small class="text-muted">· {{ lead.created_at|ago }}</small><div class="small text-muted text-truncate">{{ lead.enquiry.subject }}</div>
+      <a class="small" href="tel:+91{{ lead.enquiry.phone }}"><i class="bi bi-telephone"></i> +91 {{ lead.enquiry.phone }}</a></div>
+    {% empty %}<p class="text-muted small m-0">No leads yet. Listings with 5+ photos get far more enquiries.</p>{% endfor %}</section></div>
+</div>
+{% endblock %}
+{% block charts %}{% include "dashboard/_charts.html" %}{% endblock %}

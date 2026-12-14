@@ -1,0 +1,21 @@
+{% extends "tools/_base.html" %}
+{% block tool %}
+<div class="row g-4">
+  <div class="col-md-7"><form id="eligForm" class="ncr-card p-4" onsubmit="return false">
+    <div class="mb-3"><label class="form-label" for="income">Net monthly income (₹)</label><input type="number" class="form-control" id="income" name="income" value="100000" min="0" step="1000"></div>
+    <div class="mb-3"><label class="form-label" for="emis">Existing EMIs per month (₹)</label><input type="number" class="form-control" id="emis" name="emis" value="0" min="0" step="500"></div>
+    <div class="row">
+      <div class="col-6 mb-3"><label class="form-label" for="rate">Interest rate (%)</label><input type="number" class="form-control" id="rate" name="rate" value="8.5" step="0.05"></div>
+      <div class="col-6 mb-3"><label class="form-label" for="years">Tenure (years)</label><input type="number" class="form-control" id="years" name="years" value="20" min="1" max="30"></div>
+    </div>
+    <div class="mb-1"><div class="d-flex justify-content-between"><label class="form-label" for="foir">Share of income for EMIs</label><strong data-out="foir"></strong></div><input type="range" class="form-range" id="foir" name="foir" min="30" max="65" value="50" data-suffix="%"><div class="form-text">Banks commonly allow 40–60% depending on income.</div></div>
+  </form></div>
+  <div class="col-md-5"><div class="ncr-card p-4 h-100">
+    <p class="eyebrow mb-1">You could borrow up to</p><div class="price display-6 fw-bold mb-3" id="eligLoan" aria-live="polite"></div>
+    <div class="d-flex justify-content-between small"><span>Affordable EMI</span><strong id="eligEmi"></strong></div>
+    <div class="d-flex justify-content-between small"><span>Property budget (80% loan)</span><strong id="eligProp"></strong></div>
+    <hr><p class="small text-muted mb-2">Want a lender to confirm?</p>
+    {% include "partials/enquiry_form.html" with source="tools" default_type="home_loan" compact=True submit_label="Get home loan help" form_id="loanForm" %}
+  </div></div>
+</div>
+{% endblock %}

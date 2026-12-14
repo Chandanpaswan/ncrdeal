@@ -1,0 +1,9 @@
+<article class="proj-card">
+  <div class="media"><img src="{{ post.image_url }}" alt="" loading="lazy" width="800" height="450"></div>
+  <div class="body">
+    <p class="eyebrow mb-1">{{ post.category.name }}</p>
+    <h3 class="h4" style="font-size:1.4rem"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
+    <p class="small text-muted mt-2 mb-2">{{ post.excerpt|truncatechars:130 }}</p>
+    <div class="small text-muted mt-auto">{{ post.published_at|date:"j M Y" }} · {{ post.reading_time }} min read</div>
+  </div>
+</article>

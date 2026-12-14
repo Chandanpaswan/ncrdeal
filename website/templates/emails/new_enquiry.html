@@ -1,0 +1,13 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<h1 style="font-size:20px;margin:0 0 12px">New enquiry{% if for_lister %} on your listing{% endif %}</h1>
+<p style="margin:0 0 16px"><strong>{{ enquiry.name }}</strong> is interested in <a href="{{ site_url }}{{ enquiry.subject_url }}" style="color:#2A6151">{{ enquiry.subject }}</a>.</p>
+<table role="presentation" cellpadding="6" style="font-size:14px;border-collapse:collapse">
+<tr><td style="color:#5E6B67">Phone</td><td><a href="tel:+91{{ enquiry.phone }}">+91 {{ enquiry.phone }}</a></td></tr>
+{% if enquiry.email %}<tr><td style="color:#5E6B67">Email</td><td>{{ enquiry.email }}</td></tr>{% endif %}
+<tr><td style="color:#5E6B67">Type</td><td>{{ enquiry.get_enquiry_type_display }}</td></tr>
+{% if enquiry.message %}<tr><td style="color:#5E6B67;vertical-align:top">Message</td><td>{{ enquiry.message|linebreaksbr }}</td></tr>{% endif %}
+</table>
+<p style="margin:20px 0 0"><a href="{{ site_url }}/dashboard/{% if for_lister %}leads/{% else %}admin/leads/{% endif %}" style="background:#0A3B35;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;display:inline-block">Open leads</a></p>
+<p style="font-size:13px;color:#5E6B67;margin-top:16px">Tip: buyers who get a call within 15 minutes are far more likely to visit.</p>
+{% endblock %}

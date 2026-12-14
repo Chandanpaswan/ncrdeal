@@ -1,0 +1,22 @@
+{% extends "dashboard/_base.html" %}{% load ncr %}
+{% block dash_title %}Users{% endblock %}
+{% block dash %}
+<h1 class="mb-3">Users</h1>
+<ul class="nav nav-pills mb-3 flex-nowrap overflow-auto">
+  <li class="nav-item"><a class="nav-link{% if not request.GET.role %} active{% endif %}" href="?">All</a></li>
+  {% for v, l in roles %}<li class="nav-item"><a class="nav-link text-nowrap{% if request.GET.role == v %} active{% endif %}" href="?role={{ v }}">{{ l }} <span class="opacity-75">{{ counts|get_item:v|default:0 }}</span></a></li>{% endfor %}
+</ul>
+<form method="get" class="mb-3 d-flex gap-2" role="search">{% if request.GET.role %}<input type="hidden" name="role" value="{{ request.GET.role }}">{% endif %}<label class="visually-hidden" for="uq">Search users</label><input id="uq" name="q" value="{{ request.GET.q }}" class="form-control form-control-sm" style="max-width:320px" placeholder="Email, phone, name or company"><button class="btn btn-sm btn-primary">Search</button></form>
+<div class="panel p-0"><div class="table-responsive"><table class="table table-ncr table-cards">
+<thead><tr><th>User</th><th>Role</th><th>Phone</th><th>Joined</th><th>Last login</th><th>Verified</th><th>Active</th></tr></thead><tbody>
+{% for u in page_obj %}<tr>
+  <td data-label="User"><strong>{{ u.display_name }}</strong>{% if u.profile.company_name %} <span class="text-muted small">· {{ u.profile.company_name }}</span>{% endif %}<div class="small text-muted">{{ u.email }}</div></td>
+  <td data-label="Role">{{ u.get_role_display }}</td>
+  <td data-label="Phone" class="small">{{ u.phone|default:"–" }}</td>
+  <td data-label="Joined" class="small">{{ u.date_joined|date:"j M Y" }}</td>
+  <td data-label="Last login" class="small">{% if u.last_login %}{{ u.last_login|ago }}{% else %}never{% endif %}</td>
+  <td data-label="Verified"><form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ u.pk }}"><button name="action" value="verify" class="btn btn-sm {% if u.profile.is_verified %}btn-success{% else %}btn-outline-secondary{% endif %}" aria-pressed="{{ u.profile.is_verified|yesno:'true,false' }}" aria-label="Verified"><i class="bi bi-patch-check"></i></button></form></td>
+  <td data-label="Active">{% if u != user and not u.is_superuser %}<form method="post"{% if u.is_active %} data-confirm="Deactivate {{ u.email }}? They will not be able to log in."{% endif %}>{% csrf_token %}<input type="hidden" name="id" value="{{ u.pk }}"><button name="action" value="toggle_active" class="btn btn-sm {% if u.is_active %}btn-outline-success{% else %}btn-outline-danger{% endif %}">{{ u.is_active|yesno:"Active,Inactive" }}</button></form>{% else %}<span class="small text-muted">{{ u.is_active|yesno:"Active,Inactive" }}</span>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="7" class="text-center text-muted py-4">No users match.</td></tr>{% endfor %}</tbody></table></div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

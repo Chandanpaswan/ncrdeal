@@ -1,0 +1,28 @@
+{% extends "dashboard/_base.html" %}{% load ncr %}
+{% block dash_title %}Operations{% endblock %}
+{% block dash %}
+<p class="eyebrow mb-1">{{ user.dashboard_label }}</p><h1>Operations</h1><p class="text-muted mb-4">{% now "l, j F Y" %}</p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><a class="kpi d-block text-decoration-none" href="{% url 'dashboard:admin_properties' %}?status=approved"><div class="lbl">Live listings</div><div class="val">{{ kpis.live|indian }}</div></a></div>
+  <div class="col-6 col-xl-3"><a class="kpi d-block text-decoration-none" href="{% url 'dashboard:approvals' %}"><div class="lbl">Pending approval</div><div class="val">{{ kpis.pending }}</div></a></div>
+  <div class="col-6 col-xl-3"><a class="kpi d-block text-decoration-none" href="{% url 'dashboard:admin_leads' %}?view=table"><div class="lbl">Leads today</div><div class="val">{{ kpis.leads_today }}</div></a></div>
+  <div class="col-6 col-xl-3">{% if user.is_site_admin %}<a class="kpi d-block text-decoration-none" href="{% url 'dashboard:admin_users' %}">{% else %}<div class="kpi">{% endif %}<div class="lbl">New users (7 days)</div><div class="val">{{ kpis.users_week }}</div>{% if user.is_site_admin %}</a>{% else %}</div>{% endif %}</div>
+</div>
+{% if reports_open %}<div class="alert alert-warning"><i class="bi bi-flag me-1"></i>{{ reports_open }} open listing report{{ reports_open|pluralize }}. <a href="{% url 'dashboard:admin_reports' %}">Review</a></div>{% endif %}
+<div class="row g-4 mb-4" data-stats data-days="30">
+  <div class="col-xl-8"><section class="panel h-100"><h2 class="panel-title">Last 30 days</h2><div style="height:280px"><canvas id="chartActivity" role="img" aria-label="Leads, listings and sign-ups per day"></canvas></div></section></div>
+  <div class="col-xl-4"><section class="panel h-100"><h2 class="panel-title">Lead sources</h2><div style="height:280px"><canvas id="chartSource" role="img" aria-label="Leads by source"></canvas></div></section></div>
+</div>
+<div class="row g-4">
+  <div class="col-xl-6"><section class="panel h-100"><h2 class="panel-title">Waiting for approval <a href="{% url 'dashboard:approvals' %}" class="small fw-normal">Open queue</a></h2>
+    {% for p in pending_list %}<div class="py-2 border-bottom d-flex justify-content-between gap-2"><div class="text-truncate"><a href="{{ p.get_absolute_url }}">{{ p.title }}</a><div class="small text-muted">{{ p.lister.display_name }} · {{ p.updated_at|ago }}</div></div><span class="text-nowrap small">{{ p.price_display }}</span></div>
+    {% empty %}<p class="text-muted small m-0">Queue is clear.</p>{% endfor %}</section></div>
+  <div class="col-xl-6"><section class="panel h-100"><h2 class="panel-title">Overdue follow-ups <a href="{% url 'dashboard:admin_leads' %}?view=table&amp;overdue=1" class="small fw-normal">All</a></h2>
+    {% for lead in overdue %}<a href="{% url 'dashboard:admin_lead' lead.pk %}" class="lead-card overdue"><strong>{{ lead.enquiry.name }}</strong> · {{ lead.get_status_display }}<div class="small text-muted">Due {{ lead.next_follow_up|date:"j M, H:i" }}</div></a>
+    {% empty %}<p class="text-muted small m-0">No overdue follow-ups.</p>{% endfor %}
+    <h3 class="h6 mt-4">Recent activity</h3>
+    <ul class="timeline small">{% for a in recent %}<li><strong>{{ a.user.display_name|default:"System" }}</strong> · {{ a.get_activity_type_display }} on <a href="{% url 'dashboard:admin_lead' a.lead_id %}">{{ a.lead.enquiry.name }}</a><div class="text-muted">{{ a.note|truncatechars:90 }} · {{ a.created_at|ago }}</div></li>{% empty %}<li class="text-muted">No activity yet.</li>{% endfor %}</ul>
+  </section></div>
+</div>
+{% endblock %}
+{% block charts %}{% include "dashboard/_charts.html" %}{% endblock %}

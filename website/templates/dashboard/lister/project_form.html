@@ -1,0 +1,12 @@
+{% extends "dashboard/_base.html" %}
+{% block dash_title %}{% if instance %}Edit {{ instance.name }}{% else %}Add project{% endif %}{% endblock %}
+{% block dash %}
+<a href="{% url 'dashboard:projects' %}" class="small"><i class="bi bi-arrow-left"></i> Projects</a>
+<h1 class="mb-1 mt-2">{% if instance %}Edit {{ instance.name }}{% else %}Add project{% endif %}</h1>
+<p class="text-muted mb-4">Projects are reviewed by our team before they go live. Unit configurations and floor plans can be added by the team from the content admin.</p>
+<form method="post" enctype="multipart/form-data" class="panel" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>{% endif %}
+  <div class="row gx-3">{% for f in form %}<div class="{% if f.field.widget.input_type == 'textarea' or f.name in 'description,highlights,amenities,specifications' %}col-12{% else %}col-md-6{% endif %}">{% include "partials/field.html" with field=f %}</div>{% endfor %}</div>
+  <button class="btn btn-primary">Save and send for approval</button>
+</form>
+{% endblock %}

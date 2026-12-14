@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero hero-sm"><div class="container position-relative">
+  {% include "partials/breadcrumbs.html" %}
+  <h1 class="mt-2">{{ builder.name }}</h1>
+  <p class="lead mb-0">{% if builder.established_year %}Established {{ builder.established_year }} · {% endif %}{{ projects|length }} project{{ projects|length|pluralize }} on NCR Deal</p>
+</div></section>
+<div class="container py-5">
+  {% if builder.description %}<div class="prose mb-4" style="max-width:780px">{{ builder.description|linebreaks }}</div>{% endif %}
+  <div class="row g-3 g-lg-4">{% for project in projects %}<div class="col-md-6 col-lg-4">{% include "partials/project_card.html" %}</div>{% endfor %}</div>
+</div>
+{% endblock %}

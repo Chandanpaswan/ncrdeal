@@ -1,0 +1,78 @@
+{% extends "base.html" %}{% load static ncr %}
+{% block extra_css %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">{% endblock %}
+{% block schema %}{% if properties %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"{{ heading|escapejs }}","numberOfItems":{{ count }},"itemListElement":[{% for p in properties|slice:":10" %}{"@type":"ListItem","position":{{ forloop.counter }},"url":"{{ SITE_URL }}{{ p.get_absolute_url }}","name":"{{ p.title|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]}</script>{% endif %}{% endblock %}
+{% block content %}
+<section class="results-head">
+  <div class="container">
+    <nav aria-label="Breadcrumb"><ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/">Home</a></li>
+      {% if city %}<li class="breadcrumb-item"><a href="{{ city.get_absolute_url }}">{{ city.name }}</a></li>{% endif %}
+      {% if locality %}<li class="breadcrumb-item"><a href="{{ locality.get_absolute_url }}">{{ locality.name }}</a></li>{% endif %}
+      <li class="breadcrumb-item active" aria-current="page">{{ heading|truncatechars:50 }}</li>
+    </ol></nav>
+    <h1 data-heading>{{ heading }}</h1>
+    <p class="text-muted mb-0"><strong class="text-deep" data-count>{{ count }}</strong> verified listings{% if params.q %} matching “{{ params.q }}”{% endif %}</p>
+  </div>
+</section>
+
+<div class="container py-4">
+  <div class="row g-4">
+    <aside class="col-lg-3 d-none d-lg-block" aria-label="Filters">
+      <div class="filter-panel">{% include "properties/_filters.html" with fid="d" %}</div>
+    </aside>
+    <div class="col-lg-9">
+      <div class="toolbar">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <div class="btn-group view-toggle" role="group" aria-label="View">
+            <button type="button" class="btn btn-ghost{% if view == 'list' %} active{% endif %}" data-view="list" aria-pressed="{% if view == 'list' %}true{% else %}false{% endif %}"><i class="bi bi-list-ul"></i><span class="d-none d-sm-inline"> List</span></button>
+            <button type="button" class="btn btn-ghost{% if view == 'grid' %} active{% endif %}" data-view="grid" aria-pressed="{% if view == 'grid' %}true{% else %}false{% endif %}"><i class="bi bi-grid"></i><span class="d-none d-sm-inline"> Grid</span></button>
+            <button type="button" class="btn btn-ghost{% if view == 'map' %} active{% endif %}" data-view="map" aria-pressed="{% if view == 'map' %}true{% else %}false{% endif %}"><i class="bi bi-map"></i><span class="d-none d-sm-inline"> Map</span></button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="saveSearch"><i class="bi bi-bell"></i> Save search &amp; get alerts</button>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <label for="sortSelect" class="small text-muted text-nowrap">Sort by</label>
+          <select id="sortSelect" class="form-select form-select-sm" style="min-height:38px">
+            {% for v, l in sorts %}<option value="{{ v }}"{% if params.sort == v %} selected{% endif %}>{{ l }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div id="results" data-view="{{ view }}" aria-live="polite">
+        {% include "properties/_results.html" %}
+      </div>
+
+      {% if seo_page or city %}
+      <section class="mt-5 seo-text">
+        <h2 class="h3">About {{ heading }}</h2>
+        {% if locality %}{{ locality.description|safe|truncatewords_html:90 }}<p><a href="{{ locality.get_absolute_url }}">Read the full {{ locality.name }} locality guide →</a></p>
+        {% elif city %}{{ city.description|safe }}<p><a href="{{ city.get_absolute_url }}">Explore the {{ city.name }} city guide →</a></p>{% endif %}
+        <p>All listings on NCR Deal are reviewed before they go live. Use filters for budget, BHK, furnishing and possession status, save this search to get email alerts for new matches, and compare up to four properties side by side.</p>
+      </section>
+      {% endif %}
+
+      {% if related_searches %}
+      <section class="mt-4">
+        <h2 class="h4 serif">Related searches</h2>
+        <div class="link-cloud">{% for label, url in related_searches %}<a href="{{ url }}">{{ label }}</a>{% endfor %}</div>
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<button class="btn btn-primary btn-lg mobile-filter-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#filtersOffcanvas"><i class="bi bi-sliders"></i> Filters</button>
+<div class="offcanvas offcanvas-bottom h-auto" style="max-height:88vh" tabindex="-1" id="filtersOffcanvas" aria-labelledby="filtersTitle">
+  <div class="offcanvas-header border-bottom"><h2 class="offcanvas-title h5" id="filtersTitle">Filters</h2><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button></div>
+  <div class="offcanvas-body" id="mobileFilterSlot"></div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+// One filter form: move it into the bottom sheet on small screens so there is a single source of truth.
+(function(){const f=document.getElementById('filterForm'),slot=document.getElementById('mobileFilterSlot'),home=f.parentElement;
+const mq=window.matchMedia('(max-width: 991.98px)');const place=()=>{(mq.matches?slot:home).appendChild(f)};mq.addEventListener('change',place);place();})();
+</script>
+<script src="{% static 'js/search.js' %}"></script>
+{% endblock %}

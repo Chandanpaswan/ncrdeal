@@ -1,0 +1,19 @@
+{% extends "dashboard/_base.html" %}{% load ncr %}
+{% block dash_title %}Projects{% endblock %}
+{% block dash %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1>Projects</h1>{% if builders %}<a href="{% url 'dashboard:project_new' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add project</a>{% endif %}
+</div>
+{% if not builders %}<div class="alert alert-info">Your account is not linked to a builder profile yet. Contact the NCR Deal team to link it, then you can add projects here.</div>{% endif %}
+{% if projects %}<div class="panel p-0"><div class="table-responsive"><table class="table table-ncr table-cards">
+<thead><tr><th>Project</th><th>Location</th><th>Configurations</th><th>Status</th><th>Approval</th><th></th></tr></thead><tbody>
+{% for p in projects %}<tr>
+  <td data-label="Project"><a href="{{ p.get_absolute_url }}" class="fw-semibold">{{ p.name }}</a></td>
+  <td data-label="Location">{{ p.locality.name|default:"" }}{% if p.locality %}, {% endif %}{{ p.city.name }}</td>
+  <td data-label="Configurations">{{ p.bhk_summary|default:"–" }}</td>
+  <td data-label="Status">{{ p.get_status_display }}</td>
+  <td data-label="Approval">{% if p.is_approved %}<span class="badge text-bg-success">Live</span>{% else %}<span class="badge text-bg-warning">Pending</span>{% endif %}</td>
+  <td class="text-end"><a href="{% url 'dashboard:project_edit' p.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a></td>
+</tr>{% endfor %}</tbody></table></div></div>
+{% elif builders %}<div class="empty-state"><p>No projects yet.</p><a href="{% url 'dashboard:project_new' %}" class="btn btn-primary">Add your first project</a></div>{% endif %}
+{% endblock %}

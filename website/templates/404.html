@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container error-page">
+  <div class="code">404</div>
+  <h1 class="h2">We could not find that page</h1>
+  <p class="text-muted">It may have moved, or the listing may have been removed. Try a search:</p>
+  <form action="/search/" class="mx-auto my-4 ac-wrap" style="max-width:520px" role="search" data-ac-mode="search">
+    <div class="input-group input-group-lg"><input id="nf-q" name="q" class="form-control" placeholder="Locality, project or city" aria-label="Search" data-autocomplete autocomplete="off"><button class="btn btn-primary">Search</button></div>
+  </form>
+  <div class="link-cloud justify-content-center">{% for c in nav_cities %}<a href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}<a href="/projects/">New projects</a><a href="/post-property/">Post property</a></div>
+</div>
+{% endblock %}

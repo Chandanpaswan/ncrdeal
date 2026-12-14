@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block schema %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"NCR Deal","telephone":"{{ site.phone }}","email":"{{ site.email }}","url":"{{ SITE_URL }}/","openingHours":"{{ site.opening_hours }}","address":{"@type":"PostalAddress","streetAddress":"{{ site.address|escapejs }}","addressCountry":"IN"}}</script>{% endblock %}
+{% block content %}
+<section class="hero hero-sm"><div class="container position-relative">
+  {% include "partials/breadcrumbs.html" %}
+  <h1 class="mt-2">Talk to NCR Deal</h1>
+  <p class="lead mb-0">Buying, selling or renting in Delhi NCR? Call, WhatsApp or leave your number and we will call you back.</p>
+</div></section>
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="d-grid gap-3">
+        <a class="tool-tile" href="tel:{{ site.phone_digits }}" data-track="call_click"><span class="ic"><i class="bi bi-telephone"></i></span><span><h2 class="h6 mb-0">Call us</h2><p>{{ site.phone }}</p></span></a>
+        <a class="tool-tile" href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener" data-track="whatsapp_click"><span class="ic"><i class="bi bi-whatsapp"></i></span><span><h2 class="h6 mb-0">WhatsApp</h2><p>Chat with an adviser</p></span></a>
+        <a class="tool-tile" href="mailto:{{ site.email }}"><span class="ic"><i class="bi bi-envelope"></i></span><span><h2 class="h6 mb-0">Email</h2><p>{{ site.email }}</p></span></a>
+        <div class="tool-tile"><span class="ic"><i class="bi bi-geo-alt"></i></span><span><h2 class="h6 mb-0">Office</h2><p>{{ site.address }}<br>{{ site.opening_hours }}</p></span></div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="ncr-card p-4">
+        <h2 class="h3">Request a callback</h2>
+        <form method="post" novalidate>{% csrf_token %}
+          <div class="d-none" aria-hidden="true"><input name="company" tabindex="-1" autocomplete="off"></div>
+          <div class="row">
+            <div class="col-md-6">{% include "partials/field.html" with field=form.name %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.phone %}</div>
+            <div class="col-12">{% include "partials/field.html" with field=form.email %}</div>
+            <div class="col-12">{% include "partials/field.html" with field=form.message %}</div>
+            <div class="col-12">{% include "partials/field.html" with field=form.consent %}</div>
+          </div>
+          <button class="btn btn-primary">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% load ncr %}
+<form id="filterForm" action="{{ action_url }}" method="get" data-base="{{ action_url }}" data-ac-mode="search">
+  {% if params.sort %}<input type="hidden" name="sort" value="{{ params.sort }}">{% endif %}
+  {% if params.category and not seo_page %}<input type="hidden" name="category" value="{{ params.category }}">{% endif %}
+  <div class="filter-group">
+    <span class="lbl" id="lt-lbl">Looking to</span>
+    <div role="group" aria-labelledby="lt-lbl">
+      <label class="chip-check"><input type="radio" name="listing_type" value="sale"{% if listing_type == 'sale' %} checked{% endif %}><span>Buy</span></label>
+      <label class="chip-check"><input type="radio" name="listing_type" value="rent"{% if listing_type == 'rent' %} checked{% endif %}><span>Rent</span></label>
+      <label class="chip-check"><input type="radio" name="listing_type" value="pg"{% if listing_type == 'pg' %} checked{% endif %}><span>PG</span></label>
+      <label class="chip-check"><input type="radio" name="listing_type" value=""{% if not listing_type %} checked{% endif %}><span>Any</span></label>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label class="lbl" for="f-q">Keyword</label>
+    <div class="ac-wrap"><input id="f-q" name="q" value="{{ params.q|default:'' }}" class="form-control form-control-sm" placeholder="Locality, project, builder" autocomplete="off" data-autocomplete data-no-auto></div>
+  </div>
+  <div class="filter-group">
+    <label class="lbl" for="f-city">City</label>
+    <select id="f-city" name="city" class="form-select form-select-sm">
+      <option value="">All Delhi NCR</option>
+      {% for c in cities %}<option value="{{ c.slug }}"{% if params.city == c.slug %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+    {% if localities %}
+    <div class="mt-2" style="max-height:180px;overflow:auto">
+      {% for l in localities %}
+      <div class="form-check small"><input class="form-check-input" type="checkbox" name="locality" value="{{ l.slug }}" id="loc-{{ l.pk }}"{% if l.slug|in_list:params.locality %} checked{% endif %}><label class="form-check-label" for="loc-{{ l.pk }}">{{ l.name }}</label></div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="filter-group">
+    <span class="lbl">Property type</span>
+    <div style="max-height:200px;overflow:auto">
+    {% for t in types %}
+    <div class="form-check small"><input class="form-check-input" type="checkbox" name="type" value="{{ t.plural_slug }}" id="t-{{ t.pk }}"{% if t.plural_slug|in_list:params.type or t.slug|in_list:params.type %} checked{% endif %}><label class="form-check-label" for="t-{{ t.pk }}">{{ t.plural_name }}</label></div>
+    {% endfor %}
+    </div>
+  </div>
+  <div class="filter-group">
+    <span class="lbl" id="bhk-lbl">BHK</span>
+    <div role="group" aria-labelledby="bhk-lbl">
+    {% for b in bhk_choices %}<label class="chip-check"><input type="checkbox" name="bhk" value="{{ b }}"{% if b|in_list:params.bhk %} checked{% endif %}><span>{{ b }}{% if b == '5' %}+{% endif %} BHK</span></label>{% endfor %}
+    </div>
+  </div>
+  <div class="filter-group">
+    <span class="lbl">Budget</span>
+    <div class="row g-2">
+      <div class="col-6"><label class="visually-hidden" for="f-min">Min budget</label><select id="f-min" name="min_price" class="form-select form-select-sm"><option value="">Min</option>{% for v, l in budgets %}<option value="{{ v }}"{% if params.min_price == v|stringformat:"s" %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="col-6"><label class="visually-hidden" for="f-max">Max budget</label><select id="f-max" name="max_price" class="form-select form-select-sm"><option value="">Max</option>{% for v, l in budgets %}<option value="{{ v }}"{% if params.max_price == v|stringformat:"s" %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    </div>
+  </div>
+  <div class="filter-group">
+    <span class="lbl">Area (sq ft)</span>
+    <div class="row g-2">
+      <div class="col-6"><label class="visually-hidden" for="f-amin">Min area</label><input id="f-amin" type="number" min="0" step="50" name="min_area" value="{{ params.min_area|default:'' }}" class="form-control form-control-sm" placeholder="Min"></div>
+      <div class="col-6"><label class="visually-hidden" for="f-amax">Max area</label><input id="f-amax" type="number" min="0" step="50" name="max_area" value="{{ params.max_area|default:'' }}" class="form-control form-control-sm" placeholder="Max"></div>
+    </div>
+  </div>
+  <div class="filter-group">
+    <span class="lbl">Furnishing</span>
+    <label class="chip-check"><input type="checkbox" name="furnishing" value="fully"{% if 'fully'|in_list:params.furnishing %} checked{% endif %}><span>Furnished</span></label>
+    <label class="chip-check"><input type="checkbox" name="furnishing" value="semi"{% if 'semi'|in_list:params.furnishing %} checked{% endif %}><span>Semi</span></label>
+    <label class="chip-check"><input type="checkbox" name="furnishing" value="unfurnished"{% if 'unfurnished'|in_list:params.furnishing %} checked{% endif %}><span>Unfurnished</span></label>
+  </div>
+  <div class="filter-group">
+    <span class="lbl">Possession</span>
+    <label class="chip-check"><input type="radio" name="possession" value=""{% if not params.possession %} checked{% endif %}><span>Any</span></label>
+    <label class="chip-check"><input type="radio" name="possession" value="ready"{% if params.possession == 'ready' %} checked{% endif %}><span>Ready to move</span></label>
+    <label class="chip-check"><input type="radio" name="possession" value="under_construction"{% if params.possession == 'under_construction' %} checked{% endif %}><span>Under construction</span></label>
+  </div>
+  <div class="filter-group">
+    <span class="lbl">Posted by</span>
+    <label class="chip-check"><input type="checkbox" name="posted_by" value="owner"{% if 'owner'|in_list:params.posted_by %} checked{% endif %}><span>Owner</span></label>
+    <label class="chip-check"><input type="checkbox" name="posted_by" value="agent"{% if 'agent'|in_list:params.posted_by %} checked{% endif %}><span>Agent</span></label>
+    <label class="chip-check"><input type="checkbox" name="posted_by" value="builder"{% if 'builder'|in_list:params.posted_by %} checked{% endif %}><span>Builder</span></label>
+  </div>
+  <div class="filter-group">
+    <span class="lbl">Amenities</span>
+    {% for a in amenities %}<div class="form-check small"><input class="form-check-input" type="checkbox" name="amenities" value="{{ a.slug }}" id="am-{{ a.pk }}"{% if a.slug|in_list:params.amenities %} checked{% endif %}><label class="form-check-label" for="am-{{ a.pk }}">{{ a.name }}</label></div>{% endfor %}
+  </div>
+  <div class="filter-group">
+    <span class="lbl">More</span>
+    <div class="form-check small"><input class="form-check-input" type="checkbox" name="verified" value="1" id="f-ver"{% if params.verified %} checked{% endif %}><label class="form-check-label" for="f-ver">Verified only</label></div>
+    <div class="form-check small"><input class="form-check-input" type="checkbox" name="photos" value="1" id="f-ph"{% if params.photos %} checked{% endif %}><label class="form-check-label" for="f-ph">With photos</label></div>
+    <div class="form-check small"><input class="form-check-input" type="checkbox" name="metro" value="1" id="f-met"{% if params.metro %} checked{% endif %}><label class="form-check-label" for="f-met">Near metro (2 km)</label></div>
+    <div class="form-check small"><input class="form-check-input" type="checkbox" name="status" value="available" id="f-av"{% if params.status == 'available' %} checked{% endif %}><label class="form-check-label" for="f-av">Hide sold / rented</label></div>
+  </div>
+  <div class="filter-group d-flex gap-2">
+    <button type="submit" class="btn btn-primary btn-sm flex-fill">Apply filters</button>
+    <a href="{{ action_url }}" class="btn btn-ghost btn-sm">Clear all</a>
+  </div>
+</form>

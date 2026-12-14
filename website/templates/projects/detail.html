@@ -1,0 +1,155 @@
+{% extends "base.html" %}{% load static ncr %}
+{% block body_class %}has-sticky-contact{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">{% endblock %}
+{% block schema %}{% json_ld schema %}{% if faq_schema %}{% json_ld faq_schema %}{% endif %}{% endblock %}
+{% block content %}
+{% with pr=project %}
+<section class="hero hero-sm" style="padding-bottom:40px">
+  <div class="art" aria-hidden="true" style="background-image:url({{ pr.cover_url }});opacity:.35"></div>
+  <div class="container position-relative">
+    {% include "partials/breadcrumbs.html" %}
+    <div class="d-flex flex-wrap gap-2 mt-3 mb-2">
+      <span class="badge {% if pr.status == 'ready' %}b-ready{% elif pr.status == 'new_launch' %}b-featured{% else %}b-uc{% endif %}">{{ pr.get_status_display }}</span>
+      {% if pr.rera_id %}<span class="badge b-rera">RERA {{ pr.rera_id }}</span>{% endif %}
+      {% if pr.builder.is_verified %}<span class="badge b-verified"><i class="bi bi-patch-check-fill"></i> Verified builder</span>{% endif %}
+    </div>
+    <h1 class="mb-1">{{ pr.name }}</h1>
+    <p class="lead mb-3">by <a href="{{ pr.builder.get_absolute_url }}" class="text-gold">{{ pr.builder.name }}</a> · {{ pr.locality.name }}, {{ pr.city.name }}</p>
+    <div class="hero-stats">
+      <div><div class="num">{{ pr.price_range_display }}</div><div class="lbl">Price</div></div>
+      <div><div class="num">{{ pr.bhk_summary|default:"–" }}</div><div class="lbl">Configurations</div></div>
+      <div><div class="num">{% if pr.possession_date %}{{ pr.possession_date|date:"M Y" }}{% else %}Ready{% endif %}</div><div class="lbl">Possession</div></div>
+      {% if pr.total_units %}<div><div class="num">{{ pr.total_units }}</div><div class="lbl">Units</div></div>{% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="container py-4 pb-5">
+  <div class="row g-4 g-xl-5">
+    <div class="col-lg-8">
+      <section class="detail-section pt-0">
+        <h2>Overview</h2>
+        <div class="key-facts mb-3">
+          <div><i class="bi bi-building"></i><span><small>Project type</small><strong>{{ pr.get_project_type_display }}</strong></span></div>
+          {% if pr.land_area %}<div><i class="bi bi-map"></i><span><small>Land area</small><strong>{{ pr.land_area }}</strong></span></div>{% endif %}
+          {% if pr.total_towers %}<div><i class="bi bi-buildings"></i><span><small>Towers</small><strong>{{ pr.total_towers }}</strong></span></div>{% endif %}
+          {% if pr.total_units %}<div><i class="bi bi-grid-3x3"></i><span><small>Units</small><strong>{{ pr.total_units }}</strong></span></div>{% endif %}
+          {% if pr.launch_date %}<div><i class="bi bi-rocket-takeoff"></i><span><small>Launched</small><strong>{{ pr.launch_date|date:"M Y" }}</strong></span></div>{% endif %}
+          <div><i class="bi bi-calendar-check"></i><span><small>Possession</small><strong>{% if pr.possession_date %}{{ pr.possession_date|date:"M Y" }}{% else %}Ready to move{% endif %}</strong></span></div>
+          {% if pr.rera_id %}<div><i class="bi bi-shield-check"></i><span><small>RERA ID</small><strong>{{ pr.rera_id }}</strong></span></div>{% endif %}
+        </div>
+        <div class="prose">{{ pr.description|safe }}</div>
+      </section>
+
+      {% if pr.configurations.all %}
+      <section class="detail-section">
+        <h2>Configurations &amp; price list</h2>
+        <div class="table-responsive ncr-card">
+          <table class="table price-table mb-0">
+            <thead><tr><th scope="col">Unit</th><th scope="col">Super area</th><th scope="col">Carpet area</th><th scope="col">Price</th><th scope="col">Availability</th></tr></thead>
+            <tbody>{% for c in pr.configurations.all %}<tr>
+              <td class="fw-semibold">{{ c.unit_type }}</td><td>{% if c.super_area %}{{ c.super_area|indian }} sq ft{% else %}–{% endif %}</td><td>{% if c.carpet_area %}{{ c.carpet_area|indian }} sq ft{% else %}–{% endif %}</td>
+              <td class="fw-bold text-deep">{{ c.price_display }}</td>
+              <td><span class="badge {% if c.availability == 'available' %}text-bg-success{% elif c.availability == 'few_left' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ c.get_availability_display }}</span></td>
+            </tr>{% endfor %}</tbody>
+          </table>
+        </div>
+        <p class="small text-muted mt-2">Prices are indicative and exclude stamp duty, registration and other charges. Confirm the latest price list with the builder.</p>
+      </section>
+      {% endif %}
+
+      {% if pr.floor_plans.all %}
+      <section class="detail-section">
+        <h2>Floor plans</h2>
+        <ul class="nav nav-pills mb-3 flex-wrap gap-1" role="tablist">
+          {% for fp in pr.floor_plans.all %}<li class="nav-item" role="presentation"><button class="nav-link{% if forloop.first %} active{% endif %}" data-bs-toggle="pill" data-bs-target="#fp{{ fp.pk }}" type="button" role="tab" aria-controls="fp{{ fp.pk }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">{{ fp.title }}</button></li>{% endfor %}
+        </ul>
+        <div class="tab-content">
+          {% for fp in pr.floor_plans.all %}<div class="tab-pane fade{% if forloop.first %} show active{% endif %}" id="fp{{ fp.pk }}" role="tabpanel">
+            <div class="floorplan-art"><img src="{% if fp.image %}{{ fp.image.url }}{% else %}{% static 'img/art/plot-light.svg' %}{% endif %}" alt="{{ fp.title }} floor plan" loading="lazy"></div>
+          </div>{% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      {% if pr.amenities.all %}
+      <section class="detail-section">
+        <h2>Amenities</h2>
+        <div class="amenity-grid">{% for a in pr.amenities.all %}<div class="amenity"><i class="bi {{ a.icon }}"></i>{{ a.name }}</div>{% endfor %}</div>
+      </section>
+      {% endif %}
+
+      <section class="detail-section">
+        <h2>Location advantages</h2>
+        <div class="row g-4">
+          <div class="col-md-6"><ul class="list-unstyled landmark-list">{% for l in pr.location_advantages|lines %}<li><i class="bi bi-check2-circle"></i>{{ l }}</li>{% endfor %}{% for l in pr.locality.landmarks.all %}<li><i class="bi {{ l.icon }}"></i>{{ l.name }}{% if l.distance_km %}<span class="km">{{ l.distance_km }} km</span>{% endif %}</li>{% endfor %}</ul></div>
+          <div class="col-md-6">{% if pr.latitude %}<div id="map" class="map-box" data-lat="{{ pr.latitude|stringformat:'s' }}" data-lng="{{ pr.longitude|stringformat:'s' }}" role="region" aria-label="Project location map"></div>{% endif %}</div>
+        </div>
+      </section>
+
+      <section class="detail-section">
+        <div class="ncr-card p-4 d-flex flex-wrap align-items-center justify-content-between gap-3 bg-cream">
+          <div><h2 class="h3 mb-1">Download brochure</h2><p class="mb-0 small text-muted">Floor plans, specifications and payment plans in one PDF.</p></div>
+          <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#brochureModal"><i class="bi bi-file-earmark-arrow-down"></i> Get brochure</button>
+        </div>
+      </section>
+
+      {% if units %}
+      <section class="detail-section">
+        <h2>Resale &amp; rental units in {{ pr.name }}</h2>
+        <div class="row g-3">{% for prop in units %}<div class="col-md-6">{% include "partials/property_card.html" with hide_actions=True %}</div>{% endfor %}</div>
+      </section>
+      {% endif %}
+
+      {% if faqs %}
+      <section class="detail-section">
+        <h2>FAQs</h2>
+        <div class="accordion" id="faqAcc">{% for f in faqs %}
+          <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button{% if not forloop.first %} collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ f.pk }}" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="faq{{ f.pk }}">{{ f.question }}</button></h3>
+          <div id="faq{{ f.pk }}" class="accordion-collapse collapse{% if forloop.first %} show{% endif %}" data-bs-parent="#faqAcc"><div class="accordion-body">{{ f.answer }}</div></div></div>
+        {% endfor %}</div>
+      </section>
+      {% endif %}
+    </div>
+
+    <aside class="col-lg-4" id="contact">
+      <div class="lister-card ncr-card p-4">
+        <p class="eyebrow mb-1">Interested?</p>
+        <h2 class="h3 mb-3">Get the best price for {{ pr.name }}</h2>
+        <a class="btn btn-whatsapp w-100 mb-3" href="https://wa.me/{{ site.whatsapp }}?text={{ wa_text|urlencode }}" target="_blank" rel="noopener" data-track="whatsapp_click"><i class="bi bi-whatsapp"></i> WhatsApp us</a>
+        {% include "partials/enquiry_form.html" with project=pr source="project_page" show_types=True default_type="callback" submit_label="Request a callback" message_placeholder="I would like the price list and a site visit." %}
+      </div>
+    </aside>
+  </div>
+
+  {% if similar %}
+  <section class="mt-5"><div class="section-head"><h2>Similar projects in {{ pr.city.name }}</h2></div>
+    <div class="row g-3">{% for project in similar %}<div class="col-md-4">{% include "partials/project_card.html" %}</div>{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+
+<div class="sticky-contact d-lg-none">
+  <a class="btn btn-whatsapp" href="https://wa.me/{{ site.whatsapp }}?text={{ wa_text|urlencode }}" target="_blank" rel="noopener" data-track="whatsapp_click"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#brochureModal">Brochure</button>
+  <a class="btn btn-gold" href="#contact">Enquire</a>
+</div>
+
+<div class="modal fade" id="brochureModal" tabindex="-1" aria-labelledby="brochureTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title h4" id="brochureTitle">{{ pr.name }} brochure</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">
+      {% if brochure_unlocked and pr.brochure %}<a href="{{ pr.brochure.url }}" class="btn btn-primary w-100" target="_blank">Download brochure</a>
+      {% else %}
+      <p class="small text-muted">Share your details and we will open the brochure{% if not pr.brochure %} or send it on WhatsApp{% endif %}.</p>
+      {% include "partials/enquiry_form.html" with project=pr form_id="brochureForm" source="project_page" default_type="brochure" compact=True submit_label="Get brochure" %}
+      {% endif %}
+    </div>
+  </div></div>
+</div>
+{% endwith %}
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>(function(){const el=document.getElementById('map');if(!el||!window.L)return;const ll=[parseFloat(el.dataset.lat),parseFloat(el.dataset.lng)];const m=L.map(el,{scrollWheelZoom:false}).setView(ll,14);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors'}).addTo(m);L.marker(ll).addTo(m);})();</script>
+{% endblock %}

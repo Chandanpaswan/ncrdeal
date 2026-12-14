@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load static %}
+{% block content %}
+<section class="hero hero-sm"><div class="container position-relative">
+  {% include "partials/breadcrumbs.html" %}
+  <h1 class="mt-2">{{ tool.1 }}</h1>
+  <p class="lead mb-0">{{ tool.3 }}</p>
+</div></section>
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-9">{% block tool %}{% endblock %}</div>
+    <aside class="col-lg-3">
+      <div class="ncr-card p-3"><h2 class="h6 text-uppercase small text-muted px-2 pt-1">More tools</h2>
+        <div class="list-group list-group-flush">{% for slug, name, icon, desc in tools %}<a href="{% url 'tools:tool' slug %}" class="list-group-item list-group-item-action border-0 rounded{% if slug == tool.0 %} active bg-deep{% endif %}"><i class="bi {{ icon }} me-2"></i>{{ name }}</a>{% endfor %}<a href="{% url 'properties:compare' %}" class="list-group-item list-group-item-action border-0 rounded"><i class="bi bi-layout-three-columns me-2"></i>Compare properties</a></div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><script src="{% static 'js/tools.js' %}"></script>{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "accounts/_auth_base.html" %}
+{% block title %}Complete your profile | NCR Deal{% endblock %}
+{% block box %}
+<h1 class="h2 mb-1">Almost done</h1>
+<p class="text-muted small mb-4">Mobile +91 {{ phone }} verified. Tell us a little about you.</p>
+<form method="post" novalidate>{% csrf_token %}
+  <fieldset class="mb-3"><legend class="form-label fs-6">{{ form.role.label }}</legend><div class="role-pills">{% for r in form.role %}<label>{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div></fieldset>
+  {% include "partials/field.html" with field=form.full_name %}
+  {% include "partials/field.html" with field=form.email %}
+  {% include "partials/field.html" with field=form.consent %}
+  <button class="btn btn-primary w-100">Create account</button>
+</form>
+{% endblock %}

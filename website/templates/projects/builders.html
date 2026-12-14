@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero hero-sm"><div class="container position-relative">
+  {% include "partials/breadcrumbs.html" %}
+  <h1 class="mt-2">Builders &amp; developers</h1>
+  <p class="lead mb-0">Developers with projects listed on NCR Deal.</p>
+</div></section>
+<div class="container py-5"><div class="row g-3">
+  {% for b in builders %}
+  <div class="col-md-6 col-lg-4"><div class="ncr-card p-4 h-100 position-relative">
+    <div class="d-flex gap-3 align-items-center mb-2">
+      <div style="width:56px;height:56px;border-radius:12px;background:var(--ncr-deep);color:var(--ncr-gold);display:flex;align-items:center;justify-content:center;font-weight:800">{{ b.initials }}</div>
+      <div><h2 class="h5 mb-0"><a href="{{ b.get_absolute_url }}" class="stretched-link text-deep">{{ b.name }}</a></h2><span class="small text-muted">{% if b.established_year %}Since {{ b.established_year }} · {% endif %}{{ b.projects.all|length }} project{{ b.projects.all|length|pluralize }}</span></div>
+    </div>
+    <p class="small text-muted mb-0">{{ b.description|truncatechars:140 }}</p>
+  </div></div>
+  {% endfor %}
+</div></div>
+{% endblock %}

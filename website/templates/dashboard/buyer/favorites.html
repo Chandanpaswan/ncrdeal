@@ -1,0 +1,11 @@
+{% extends "dashboard/_base.html" %}{% load ncr %}
+{% block dash_title %}Favourites{% endblock %}
+{% block dash %}
+<h1 class="mb-4">Favourites <span class="text-muted fs-5">({{ favorites|length }})</span></h1>
+{% if favorites %}
+<div class="row g-3">{% for f in favorites %}<div class="col-md-6 col-xxl-4">
+  {% if f.price_dropped %}<div class="badge text-bg-success mb-1"><i class="bi bi-graph-down-arrow me-1"></i>Price dropped from {{ f.price_at_save|inr }}</div>{% endif %}
+  {% include "partials/property_card.html" with prop=f.property %}</div>{% endfor %}</div>
+{% if favorites|length > 1 %}<p class="small text-muted mt-3">Tip: add up to 4 properties to compare them side by side.</p>{% endif %}
+{% else %}<div class="empty-state"><i class="bi bi-heart fs-1 text-success"></i><p class="mt-2">No favourites yet.</p><a href="{% url 'properties:search' %}" class="btn btn-primary">Browse properties</a></div>{% endif %}
+{% endblock %}

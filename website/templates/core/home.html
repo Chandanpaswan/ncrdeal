@@ -1,0 +1,186 @@
+{% extends "base.html" %}{% load static ncr %}
+{% block content %}
+<section class="hero">
+  <div class="art" aria-hidden="true"></div>
+  <div class="container position-relative">
+    <p class="eyebrow mb-3">Delhi NCR Real Estate</p>
+    <h1 class="mb-3">Find your next home in <em>Delhi NCR</em>, sector by sector.</h1>
+    <p class="lead mb-4">Verified flats, builder floors, villas, plots and offices across Delhi, Noida, Greater Noida, Gurugram, Ghaziabad and Faridabad. Call or WhatsApp the right person in two taps.</p>
+
+    <form id="heroSearch" class="search-card" action="{% url 'properties:search' %}" method="get" role="search" data-ac-mode="search"
+          data-budgets='{"sale":{{ sale_budgets|to_json }},"rent":[5000,10000,15000,20000,30000,50000,75000,100000,200000]}'>
+      <div class="search-tabs" role="tablist" aria-label="What are you looking for?">
+        <button type="button" class="active" role="tab" aria-selected="true" data-lt="sale">Buy</button>
+        <button type="button" role="tab" aria-selected="false" data-lt="rent">Rent</button>
+        <button type="button" role="tab" aria-selected="false" data-lt="sale" data-action="{% url 'projects:list' %}">New Projects</button>
+        <button type="button" role="tab" aria-selected="false" data-lt="" data-cat="commercial">Commercial</button>
+        <button type="button" role="tab" aria-selected="false" data-lt="sale" data-type="plots">Plots</button>
+        <button type="button" role="tab" aria-selected="false" data-lt="pg">PG</button>
+      </div>
+      <input type="hidden" name="listing_type" value="sale">
+      <input type="hidden" name="category" value="">
+      <div class="search-row">
+        <label class="visually-hidden" for="hsCity">City</label>
+        <select id="hsCity" name="city" class="form-select">
+          <option value="">All cities</option>
+          {% for c in nav_cities %}<option value="{{ c.slug }}"{% if selected_city.pk == c.pk %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select>
+        <div class="ac-wrap">
+          <label class="visually-hidden" for="hsQ">Locality, project or keyword</label>
+          <input id="hsQ" name="q" class="form-control" placeholder="Search locality, sector, project or builder" autocomplete="off" data-autocomplete>
+        </div>
+        <label class="visually-hidden" for="hsType">Property type</label>
+        <select id="hsType" name="type" class="form-select">
+          <option value="">All types</option>
+          {% for t in nav_types %}<option value="{{ t.plural_slug }}" data-cat="{{ t.category }}"{% if t.category == 'commercial' %} hidden{% endif %}>{{ t.plural_name }}</option>{% endfor %}
+        </select>
+        <label class="visually-hidden" for="hsBudget">Budget</label>
+        <select id="hsBudget" name="max_price" class="form-select">
+          <option value="">Max budget</option>
+          {% for v in sale_budgets %}<option value="{{ v }}">{{ v|inr }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-search"></i> Search</button>
+      </div>
+    </form>
+
+    <div class="quick-links">
+      {% if bhk_links %}<span class="lbl">{{ pop_city.name }}:</span>{% for label, url in bhk_links %}<a href="{{ url }}">{{ label }}</a>{% endfor %}{% for label, url in budget_links %}<a href="{{ url }}">{{ label }}</a>{% endfor %}{% endif %}
+    </div>
+
+    <div class="hero-stats">
+      <div><div class="num">{{ stats.listings }}+</div><div class="lbl">Verified listings</div></div>
+      <div><div class="num">{{ stats.projects }}</div><div class="lbl">New projects</div></div>
+      <div><div class="num">{{ stats.localities }}</div><div class="lbl">Locality guides</div></div>
+      <div><div class="num">{{ stats.cities }}</div><div class="lbl">NCR cities</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div><p class="eyebrow mb-1">Handpicked</p><h2>Featured properties{% if selected_city %} in {{ selected_city.name }}{% endif %}</h2></div>
+      <a href="/search/?listing_type=sale{% if selected_city %}&city={{ selected_city.slug }}{% endif %}" class="btn btn-outline-primary">View all <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3 g-lg-4">
+      {% for prop in featured|slice:":8" %}<div class="col-12 col-sm-6 col-lg-4 col-xxl-3">{% include "partials/property_card.html" %}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if projects %}
+<section class="section bg-cream">
+  <div class="container">
+    <div class="section-head">
+      <div><p class="eyebrow mb-1">RERA registered</p><h2>New projects &amp; launches</h2></div>
+      <a href="{% url 'projects:list' %}" class="btn btn-outline-primary">All projects <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3 g-lg-4">
+      {% for project in projects %}<div class="col-12 col-md-6 col-lg-4">{% include "partials/project_card.html" %}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div><p class="eyebrow mb-1">Explore by area</p><h2>Popular localities</h2></div>
+      <a href="{% url 'locations:index' %}" class="btn btn-outline-primary">All localities <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3">
+      {% for loc in localities %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <a class="loc-tile" href="{{ loc.get_absolute_url }}">
+          <img src="{% static 'img/photos/' %}{% cycle 'skyline-light-1' 'apartments-light' 'tower-light' 'skyline-light-2' 'villa-light' 'skyline-dark-1' 'apartments-dark' 'skyline-light-3' %}.jpg" alt="" loading="lazy">
+          <span class="cap"><strong>{{ loc.name }}</strong><span>{{ loc.city.name }} · {% if loc.avg_price_sqft %}₹{{ loc.avg_price_sqft|indian }}/sq ft{% endif %}{% if loc.n %} · {{ loc.n }} listings{% endif %}</span></span>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="link-cloud mt-4">
+      {% for c in nav_cities %}<a href="{{ c.get_absolute_url }}"><i class="bi bi-geo-alt"></i> {{ c.name }}</a>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section bg-deep">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5">
+        <p class="eyebrow mb-2">Why NCR Deal</p>
+        <h2 class="text-white mb-3">One region. Known <em class="text-gold">sector by sector.</em></h2>
+        <p class="text-laurel" style="color:var(--ncr-laurel)">National portals cover Delhi NCR thinly. We go deep: every listing is checked, every locality has a guide, and every enquiry reaches a real person fast.</p>
+        <div class="d-flex gap-4 mt-4">
+          <div><div class="stat-big">{{ stats.listings }}+</div><small style="color:var(--ncr-laurel)">live listings</small></div>
+          <div><div class="stat-big">{{ stats.localities }}</div><small style="color:var(--ncr-laurel)">locality guides</small></div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-4">
+          <div class="col-md-6"><div class="why-item"><div class="ic"><i class="bi bi-patch-check"></i></div><div><h3>Verified listings</h3><p>Every new or edited listing is reviewed by our team before it goes live.</p></div></div></div>
+          <div class="col-md-6"><div class="why-item"><div class="ic"><i class="bi bi-whatsapp"></i></div><div><h3>WhatsApp-first contact</h3><p>Call or chat with owners, agents and builders in two taps. No forced sign-up.</p></div></div></div>
+          <div class="col-md-6"><div class="why-item"><div class="ic"><i class="bi bi-map"></i></div><div><h3>Deep locality guides</h3><p>Prices, connectivity, schools, pros and cons for {{ stats.localities }} sectors and colonies.</p></div></div></div>
+          <div class="col-md-6"><div class="why-item"><div class="ic"><i class="bi bi-shield-check"></i></div><div><h3>RERA details shown</h3><p>Project pages carry RERA IDs and possession dates. Verify, then decide.</p></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><p class="eyebrow mb-1">Plan with confidence</p><h2>Property tools</h2></div><a href="{% url 'tools:index' %}" class="btn btn-outline-primary">All tools</a></div>
+    <div class="row g-3">
+      <div class="col-sm-6 col-lg-3"><a class="tool-tile" href="/tools/emi-calculator/"><span class="ic"><i class="bi bi-calculator"></i></span><span><h3>EMI calculator</h3><p>Monthly EMI and total interest</p></span></a></div>
+      <div class="col-sm-6 col-lg-3"><a class="tool-tile" href="/tools/home-loan-eligibility/"><span class="ic"><i class="bi bi-bank"></i></span><span><h3>Loan eligibility</h3><p>How much can you borrow?</p></span></a></div>
+      <div class="col-sm-6 col-lg-3"><a class="tool-tile" href="/tools/stamp-duty-calculator/"><span class="ic"><i class="bi bi-receipt"></i></span><span><h3>Stamp duty</h3><p>Delhi, UP and Haryana</p></span></a></div>
+      <div class="col-sm-6 col-lg-3"><a class="tool-tile" href="{% url 'properties:compare' %}"><span class="ic"><i class="bi bi-layout-three-columns"></i></span><span><h3>Compare</h3><p>Up to 4 properties side by side</p></span></a></div>
+    </div>
+  </div>
+</section>
+
+{% if testimonials %}
+<section class="section bg-cream">
+  <div class="container">
+    <div class="section-head"><div><p class="eyebrow mb-1">Customers</p><h2>What people say</h2></div></div>
+    <div class="row g-3 g-lg-4">
+      {% for t in testimonials %}
+      <div class="col-md-4"><figure class="testimonial mb-0">
+        <div class="stars" aria-label="{{ t.rating }} out of 5">{{ t.rating|stars }}</div>
+        <blockquote>“{{ t.text }}”</blockquote>
+        <figcaption class="small"><strong>{{ t.name }}</strong>{% if t.city %} · {{ t.city }}{% endif %}{% if t.role %}<br><span class="text-muted">{{ t.role }}</span>{% endif %}</figcaption>
+      </figure></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if posts %}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><p class="eyebrow mb-1">Guides &amp; news</p><h2>From the blog</h2></div><a href="{% url 'blog:list' %}" class="btn btn-outline-primary">Read more</a></div>
+    <div class="row g-4">{% for post in posts %}<div class="col-md-4">{% include "blog/_card.html" %}</div>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="cta-band">
+      <div class="row align-items-center g-4 position-relative" style="z-index:1">
+        <div class="col-lg-7">
+          <p class="eyebrow mb-2">Owners, agents &amp; builders</p>
+          <h2 class="mb-2">{% if banners %}{{ banners.0.title }}{% else %}Post your property for free{% endif %}</h2>
+          <p class="mb-0" style="color:var(--ncr-laurel)">{% if banners %}{{ banners.0.subtitle }}{% else %}Reach buyers and tenants across Delhi NCR.{% endif %}</p>
+        </div>
+        <div class="col-lg-5 d-flex flex-wrap gap-2 justify-content-lg-end">
+          <a href="{% url 'properties:post' %}" class="btn btn-gold btn-lg">Post property</a>
+          <a href="{% url 'cms:contact' %}" class="btn btn-cream btn-lg">Talk to us</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

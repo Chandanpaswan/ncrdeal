@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero hero-sm"><div class="container position-relative">
+  {% include "partials/breadcrumbs.html" %}
+  <h1 class="mt-2">{{ heading }}</h1>
+  <p class="lead mb-0">RERA-registered launches, under-construction and ready-to-move projects with price lists, floor plans and possession dates.</p>
+</div></section>
+<div class="container py-4">
+  <form class="row g-2 mb-4 align-items-end" method="get" {% if city %}action="{% url 'projects:list' %}"{% endif %}>
+    <div class="col-6 col-md-3"><label class="form-label small" for="pc">City</label><select id="pc" name="city" class="form-select" data-auto-submit><option value="">All cities</option>{% for c in cities %}<option value="{{ c.slug }}"{% if city.pk == c.pk or request.GET.city == c.slug %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-3"><label class="form-label small" for="ps">Status</label><select id="ps" name="status" class="form-select" data-auto-submit><option value="">Any status</option>{% for v, l in statuses %}<option value="{{ v }}"{% if request.GET.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-3"><label class="form-label small" for="pt">Type</label><select id="pt" name="type" class="form-select" data-auto-submit><option value="">Any type</option><option value="residential"{% if request.GET.type == 'residential' %} selected{% endif %}>Residential</option><option value="commercial"{% if request.GET.type == 'commercial' %} selected{% endif %}>Commercial</option></select></div>
+  </form>
+  <p class="text-muted small">{{ page_obj.paginator.count }} project{{ page_obj.paginator.count|pluralize }}</p>
+  <div class="row g-3 g-lg-4">
+    {% for project in page_obj %}<div class="col-md-6 col-lg-4">{% include "partials/project_card.html" %}</div>
+    {% empty %}<div class="col-12"><div class="empty-state"><h2 class="h4">No projects match</h2><a href="{% url 'projects:list' %}" class="btn btn-primary">See all projects</a></div></div>{% endfor %}
+  </div>
+  {% include "partials/pagination.html" %}
+  <div class="link-cloud mt-5">{% for c in cities %}<a href="{% url 'projects:city' c.slug %}">New projects in {{ c.name }}</a>{% endfor %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: website/requirements/*.txt
+      - run: pip install -r requirements/dev.txt
+      - name: Django checks and tests
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.dev
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+          python manage.py test --noinput
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build release tarball
+        run: git archive --format=tar.gz -o release.tar.gz HEAD website
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Upload and deploy
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          SHA=${GITHUB_SHA::7}
+          scp -i ~/.ssh/deploy_key release.tar.gz "ncrdeal@$HOST:/tmp/ncrdeal-$SHA.tar.gz"
+          ssh -i ~/.ssh/deploy_key "ncrdeal@$HOST" "/var/www/ncrdeal/bin/deploy.sh /tmp/ncrdeal-$SHA.tar.gz $SHA"
+      - name: Smoke test the live site
+        run: |
+          for u in https://ncrdeal.com/health/ https://ncrdeal.com/ https://www.ncrdeal.com/; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -L "$u"); echo "$u $code"; [ "$code" = 200 ]
+          done

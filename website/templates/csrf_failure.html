@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Please try again | NCR Deal{% endblock %}
+{% block extra_css %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="container py-5 text-center" style="max-width:560px">
+  <i class="bi bi-shield-lock fs-1 text-success"></i>
+  <h1 class="h2 mt-3">Your session expired</h1>
+  <p class="text-muted">For your security, forms expire after a while or when cookies are blocked. Reload the page and submit again.</p>
+  <a href="{{ back }}" class="btn btn-primary">Reload and try again</a>
+  {% if reason %}<p class="small text-muted mt-4 mb-0">Debug: {{ reason }}</p>{% endif %}
+</section>
+{% endblock %}
